@@ -48,7 +48,7 @@ RSpec.describe "Manager::ApplicationController#confirm_current_reserve_manager!"
 
     get_dashboard(reserve, headers: { "Turbo-Frame" => "modal-content" })
 
-    expect(response).to have_http_status(:unprocessable_content)
+    expect(response).to have_http_status(:forbidden)
 
     doc = Capybara.string(response.body)
     expect(doc).to have_css("turbo-frame#modal-content")

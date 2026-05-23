@@ -18,14 +18,16 @@
   <body class="admin <%= body_class %>">
     <header>
       <%= render partial: 'layouts/domain_banner' %>
-      <h1>Admin</h1>
+      <%= render partial: 'layouts/admin_nav', locals: { layout_presenter: @layout_presenter } %>
       <%= render "shared/flash" %>
     </header>
-    <main role="main">
-      <div class="container">
+    <div class="with-sidebar">
+      <%= render partial: "layouts/admin_sidebar", locals: { layout_presenter: @layout_presenter } %>
+      <main role="main" class="with-sidebar-main">
         <%= yield %>
-      </div>
-    </main>
+      </main>
+    </div>
+    <%= render partial: "layouts/footer" %>
     <%= render partial: "layouts/modal" %>
   </body>
 </html>
