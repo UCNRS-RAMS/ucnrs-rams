@@ -51,7 +51,7 @@ class ApplicationController < ActionController::Base
       format.html do |variant|
         variant.turbo_frame {
           flash.now[:alert] = flash_msg
-          render partial: "modals/flash", status: :unprocessable_entity
+          render partial: "modals/flash", status: :forbidden
         }
         variant.none {
           flash[:alert] = flash_msg
