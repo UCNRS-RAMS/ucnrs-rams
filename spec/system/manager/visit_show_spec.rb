@@ -17,7 +17,7 @@ RSpec.describe "Manager Visit Show" do
       expect(flow).to be_showing_menu_bar
     end
 
-    it "includes only summary box and do not have menu bar and status button", js: true do
+    it "is not shown to a manager of a different reserve", js: true do
       local_reserve = create(:reserve)
       local_visit = create(:visit, reserve: local_reserve)
 
@@ -26,9 +26,9 @@ RSpec.describe "Manager Visit Show" do
       sign_in(user)
       flow.visit_show_page
 
-      expect(flow).to be_showing_summary_box
-      expect(flow).to be_showing_trash_and_status_btn
-      expect(flow).to be_showing_menu_bar
+      expect(page).to have_current_path(root_path)
+      expect(page).to have_text(I18n.translate("manager.not_a_manager_of_reserve"))
+      expect(flow).not_to be_showing_summary_box
     end
 
     it "render summary partial when click on status button", js: true do
