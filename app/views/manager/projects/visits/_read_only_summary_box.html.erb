@@ -1,0 +1,61 @@
+<div class="display-flex">
+  <div class="info-block">
+    <div class="w-200">
+      <p><%= t("manager.visits.summary_box.number") %></p>
+      <p class="title"><%= presenter.id %></p>
+    </div>
+    <div>
+      <p><%= t("manager.visits.summary_box.reserve") %></p>
+      <p class="title"><%= presenter.requested_reserve_name %></p>
+    </div>
+  </div>
+  <div class="info-block">
+    <span class="<%= presenter.status_classes %>"><%= presenter.status %></span>
+  </div>
+</div>
+<div class="info-block">
+  <div>
+    <p><%= t("manager.visits.summary_box.project_title") %></p>
+    <p class="title">
+      <%= link_to presenter.project_title, manager_reserve_project_path(current_reserve, presenter.project_id) %>
+    </p>
+  </div>
+</div>
+<div class="info-block">
+  <div>
+    <p><%= t("manager.visits.summary_box.visit_purpose") %></p>
+    <p class="title">
+      <% if presenter.report_access_disabled? %>
+        <%= tag.span "X", class: "ar-access", title: t("manager.visits.summary_box.annual_report_disabled") %>
+        |
+      <% end %>
+      <%= presenter.purpose_of_visit %>
+    </p>
+  </div>
+</div>
+<div class="info-block">
+  <div class="w-200">
+    <p><%= t("manager.visits.summary_box.visit_dates") %></p>
+    <p class="title"><%= presenter.visit_date_range %></p>
+  </div>
+  <div class="w-200">
+    <p><%= t("manager.visits.summary_box.date_submitted") %></p>
+    <p class="title"><%= presenter.submitted_date %></p>
+  </div>
+  <div class="w-200">
+    <p><%= t("manager.visits.summary_box.applicant") %></p>
+    <p class="title"><%= presenter.applicant_full_name %></p>
+  </div>
+  <div class="w-200">
+    <p><%= t("manager.visits.summary_box.visit_type") %></p>
+    <p class="title"><%= presenter.project_type %></p>
+  </div>
+  <div class="w-200">
+    <p><%= t("manager.visits.summary_box.visitors") %></p>
+    <p class="title"><%= presenter.visitor_count %></p>
+  </div>
+  <div class="w-200">
+    <p><%= t("manager.visits.summary_box.amenities") %></p>
+    <p class="title"><%= presenter.amenity_count %></p>
+  </div>
+</div>

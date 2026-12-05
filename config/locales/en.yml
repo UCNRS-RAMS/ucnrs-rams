@@ -2205,6 +2205,10 @@ en:
         index:
           title: Project Visits
           visits: Visits (%{size})
+        show:
+          title: Visit Summary
+          managed_by: "This visit is managed by %{reserve}. Contact that reserve for more details."
+          back: Back to project visits
         visit:
           visitor: Visitor
           amenity: Amenity
