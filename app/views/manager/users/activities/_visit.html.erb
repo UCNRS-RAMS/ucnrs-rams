@@ -6,13 +6,10 @@
   </td>
   <td class="date-range"><%= visit.requested_date_range %></td>
   <td>
-    <%= link_to_if current_user.admin_or_manage_reserve?(visit.reserve), 
-      truncate(visit.purpose_of_visit, length: 50), 
-      manager_reserve_visit_path(current_reserve, visit.id) , 
-      data: { turbo_frame: "_top" } do 
+    <%= link_to truncate(visit.purpose_of_visit, length: 50),
+      manager_visit_link_path(visit),
+      data: { turbo_frame: "_top" }
     %>
-      <%= truncate(visit.purpose_of_visit, length: 50) %>
-    <% end %>
   </td>
   <td><%= visit.requested_reserve_name %></td>
   <td><%= visit.submitted_at %></td>
@@ -21,7 +18,7 @@
       locals: { 
         presenter: presenter, 
         reserve: visit.reserve, 
-        link_path: manager_reserve_visit_path(current_reserve, visit.id) 
+        link_path: manager_visit_link_path(visit)
       } 
     %>
   </td>

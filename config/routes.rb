@@ -139,7 +139,7 @@ Rails.application.routes.draw do
         resource :detail, only: [:edit, :update], controller: "projects/detail"
         resource :permit, only: [:edit, :create], controller: "projects/permit"
         resources :fundings, except: [:show], controller: "projects/fundings"
-        resources :visits, only: [:index], controller: "projects/visits"
+        resources :visits, only: [:index, :show], controller: "projects/visits"
         resources :team_memberships, only: [:index, :create],
           controller: "projects/team_memberships"
         resources :users, only: [:new, :create], controller: "projects/users"

@@ -20,7 +20,7 @@
       |
     <% end %>
     <%= link_to truncate(invoice.visit_purpose_of_visit, length: 250, omission: '...'),
-      manager_reserve_visit_path(current_reserve, invoice.visit_id),
+      manager_visit_link_path(invoice.visit),
       data: { "turbo-frame" => "_top" }
     %>
     |
