@@ -16,6 +16,26 @@ RSpec.describe Reserves::CalendarController, type: :request do
         departs: day.in_time_zone.change(hour: 17))
     end
 
+    [ nil, "", "invalid", "2026-02-30", "0001-01", "9999-12" ].each do |start_date|
+      it "shows the current month when start_date is #{start_date.inspect}" do
+        reserve = create(:reserve, public_calendar_access: true)
+        params = start_date.nil? ? {} : { start_date: start_date }
+
+        get "/reserves/#{reserve.id}/calendar", params: params
+
+        expect(response).to be_ok
+        expect(Capybara.string(response.body)).to have_field("start_date", with: Date.current.strftime("%Y-%m"))
+      end
+    end
+
+    it "shows the month selected in the month picker" do
+      reserve = create(:reserve, public_calendar_access: true)
+
+      get "/reserves/#{reserve.id}/calendar", params: { start_date: "2024-02" }
+
+      expect(Capybara.string(response.body)).to have_field("start_date", with: "2024-02")
+    end
+
     it "renders a day's visitors and amenity bookings as links into the public visit modals" do
       reserve = create(:reserve, public_calendar_access: true)
       amenity = create(:amenity, reserve: reserve, title: "Bunkhouse")
