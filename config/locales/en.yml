@@ -118,6 +118,14 @@ en:
               must_be_before_user_visits_arrives_at: must be before visitor arrival
             end_date:
               must_be_after_user_visits_departs_at: must be after visitor departure
+        visit_project_move_form:
+          attributes:
+            project_id:
+              not_found: No project found with ID "%{project_id}".
+              same_project: The visit already belongs to this project.
+              different_project_type: >-
+                This is a %{project_type} project. The visit can only move to
+                another %{visit_project_type} project.
         amenity_visit:
           attributes:
             arrives:
@@ -1599,6 +1607,30 @@ en:
       administrator role
     error_message: Required fields are missing
     visits:
+      project_moves:
+        edit:
+          title: Move visit to another project
+          description: >-
+            Enter the ID of the project this visit should move to. It must be
+            another %{project_type} project. Visitors, amenities, answers and
+            invoices move with the visit.
+          current_project: Current project
+          project_id: Destination project ID
+          review_move: Review move
+        project_table:
+          project_id: Project ID
+        confirm:
+          title: Confirm visit move
+          visit: Visit
+          visit_summary: "#%{id} at %{reserve}, %{dates} (%{status})"
+          from_project: From project
+          to_project: To project
+          visitors_not_on_team: >-
+            These visitors are not active team members of the destination
+            project. They will stay on the visit.
+          confirm: Move visit
+        update:
+          moved: "Visit #%{visit_id} was moved to %{project_title}."
       show:
         title: Visit Show
       new:
@@ -1819,6 +1851,7 @@ en:
         policies: Waivers & Policies
         activity: Activity & Notes
         invoices: Invoices
+        project_move: Move Visit
       summary_box:
         amenities: Amenities
         annual_report_disabled: Annual Report disabled
