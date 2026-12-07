@@ -1,0 +1,21 @@
+<turbo-frame id="visit-details">
+  <section class="visit-project-move form-subsection">
+    <header>
+      <h2><%= t(".title") %></h2>
+    </header>
+    <p><%= t(".description", project_type: @presenter.project_type_name) %></p>
+
+    <h3><%= t(".current_project") %></h3>
+    <%= render partial: "project_table", locals: { project: @presenter.from_project_row } %>
+
+    <%= form_with url: confirm_manager_reserve_visit_project_move_path(@presenter.reserve_id, @presenter.visit_id),
+      method: :get, id: "visit-project-move", data: { "turbo-frame": "modal-content" } do |form|
+    %>
+      <div class="field">
+        <%= form.label :project_id, t(".project_id") %>
+        <%= form.text_field :project_id, required: true, inputmode: "numeric", autocomplete: "off" %>
+      </div>
+      <%= form.button t(".review_move"), type: "submit", class: "active" %>
+    <% end %>
+  </section>
+</turbo-frame>
