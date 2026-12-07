@@ -2,6 +2,16 @@ require "rails_helper"
 
 RSpec.describe Reserves::Calendar::VisitsController, type: :request do
   describe "GET /reserves/:reserve_id/calendar/visits" do
+    [ {}, { date: "" }, { date: "invalid" }, { date: "2026-13-01" }, { date: [ "2026-12-07" ] } ].each do |query|
+      it "returns a bad request for date parameters #{query.inspect}" do
+        reserve = create(:reserve, public_calendar_access: true)
+
+        get "/reserves/#{reserve.id}/calendar/visits", params: query
+
+        expect(response).to have_http_status(:bad_request)
+      end
+    end
+
     [ "text/html", "*/*", "text/javascript, text/html", "text/vnd.turbo-stream.html, text/html" ].each do |accept|
       it "renders the visit list and navigation when accepting #{accept}" do
         reserve = create(:reserve, public_calendar_access: true)
