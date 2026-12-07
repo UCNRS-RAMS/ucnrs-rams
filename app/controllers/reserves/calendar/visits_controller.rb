@@ -1,10 +1,13 @@
 class Reserves::Calendar::VisitsController < ApplicationController
 
   def index
+    date = calendar_date
+    return head :bad_request unless date
+
     @presenter = Reserves::Calendar::VisitsIndexPresenter.new(
       reserve: current_reserve,
       page: page_number,
-      filter: filter,
+      filter: filter(date),
     )
   end
 
@@ -22,10 +25,17 @@ class Reserves::Calendar::VisitsController < ApplicationController
     @visit ||= Visit.find(params[:id])
   end
 
-  def filter
+  def calendar_date
+    date = params[:date]
+    Time.zone.parse(date) if date.is_a?(String)
+  rescue ArgumentError
+    nil
+  end
+
+  def filter(date)
     {
-      date_begin: Time.zone.parse(params[:date]).beginning_of_day,
-      date_end: Time.zone.parse(params[:date]).end_of_day,
+      date_begin: date.beginning_of_day,
+      date_end: date.end_of_day,
       visit_status: params[:status] == "all" ? nil : params[:status],
     }
   end
