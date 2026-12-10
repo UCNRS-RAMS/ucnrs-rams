@@ -22,6 +22,7 @@ gem 'kaminari'
 gem 'mini_magick'
 gem 'mysql2', '~> 0.5'
 gem 'nokogiri', '>= 1.16.5'
+gem "oauth2", "~> 2.1"
 gem "paranoia", "~> 3"
 gem "propshaft"
 gem 'puma', '>= 5.0'
@@ -33,10 +34,6 @@ gem 'solid_cable'
 gem 'turbo-rails', '~> 2.0'
 gem "wicked_pdf", "~> 2.7"
 gem "wkhtmltopdf-binary", "~> 0.12.6"
-
-# Hold below 2.1.0 until ORCID sign-in is checked against its new
-# allow_cross_origin_redirects: false default.
-gem "oauth2", "~> 2.0.26"
 
 # Public JSON API documentation (OpenAPI spec + Swagger UI).
 gem 'rswag-api'
