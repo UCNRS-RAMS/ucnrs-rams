@@ -272,6 +272,14 @@ table.visit-requests {
     }
   }
 
+  .visit-project-move {
+    margin-bottom: 3rem;
+
+    #visit-project-move {
+      margin-top: 2rem;
+    }
+  }
+
   .visit-detail-edit {
     @include projects-visits-form-layout;
 
