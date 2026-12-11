@@ -1,7 +1,6 @@
 class Manager::VisitsController < Manager::ApplicationController
   before_action :authenticate_user!
-  before_action :confirm_current_reserve_manager!, only: [:destroy], unless: -> { super_admin? }
-  before_action :confirm_manager!, only: [:show], unless: -> { super_admin? }
+  before_action :confirm_current_reserve_manager!, unless: -> { super_admin? }
   before_action :is_administrator_or_accountant!, only: [:destroy], unless: -> { super_admin? }
 
   layout "manager"

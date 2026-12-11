@@ -18,9 +18,16 @@ class Manager::Projects::VisitsController < Manager::ApplicationController
     )
   end
 
+  def show
+    @presenter = Manager::VisitShowPresenter.new(
+      visit: project.visits.find(params[:id]),
+      current_user: current_user,
+    )
+  end
+
   private
 
   def project
-    Project.find(params[:project_id])
+    @project ||= Project.find(params[:project_id])
   end
 end

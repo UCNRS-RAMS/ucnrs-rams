@@ -1,0 +1,9 @@
+<% content_for(:title) { t(".title") } %>
+
+<section class="content">
+  <section class="visit-summary-box">
+    <%= render partial: "manager/projects/visits/read_only_summary_box", locals: { presenter: @presenter } %>
+  </section>
+  <p class="notice"><%= t(".managed_by", reserve: @presenter.requested_reserve_name) %></p>
+  <%= link_to t(".back"), manager_reserve_project_visits_path(current_reserve, @presenter.project_id) %>
+</section>
