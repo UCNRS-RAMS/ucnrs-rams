@@ -6,7 +6,10 @@
 @use "mixins/input" as *;
 @use "mixins/tables" as *;
 @use "mixins/summary" as *;
-@use "klaro-ui/dist/css/klaro-ui";
+
+// Use the prebuilt banner CSS to avoid klaro-ui's install-time Parcel build.
+// Copy dist/css/klaro-ui.css from the plugin ZIP at https://github.com/cdlib/klaro-ui/releases/tag/v1.4.0 (ISC).
+@use "vendor/klaro-ui";
 
 @use "colors" as *;
 
