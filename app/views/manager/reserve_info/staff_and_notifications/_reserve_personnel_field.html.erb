@@ -16,6 +16,16 @@
     <%= form.text_field :role_title, class: "form-input" %>
     <%= tag.small "Role on the reserve e.g. Reserve Director, Steward, etc" %>
   </div>
+  <% if current_reserve.leads_enabled? %>
+    <div class="form-group">
+      <div class="form-label"><%= t(".publication_leads") %></div>
+      <div>
+        <%= form.check_box(:review_publication_leads) %>
+        <%= form.label(:review_publication_leads, t(".review_publication_leads"), class: "form-inline-label") %>
+      </div>
+      <%= tag.small t(".review_publication_leads_description") %>
+    </div>
+  <% end %>
   <div class="row">
     <div class="form-group col">
       <%= form.label :email, t(".email"), class: "form-label" %>

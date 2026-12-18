@@ -1,0 +1,9 @@
+<% if @presenter.status == "dismissed" %>
+  <%= turbo_stream.remove @lead.dom_id %>
+  <%= render "manager/publication_leads/after_decision", formats: [:html], presenter: @presenter, update_empty_list: true %>
+<% else %>
+  <%= turbo_stream.replace @lead.dom_id,
+    partial: "manager/publication_leads/lead_card",
+    locals: { lead: @lead, tab: @presenter.status, can_review: @presenter.can_review? } %>
+  <%= render "manager/publication_leads/after_decision", formats: [:html], presenter: @presenter, update_empty_list: false %>
+<% end %>

@@ -1,0 +1,20 @@
+<% unless presenter.can_review? %>
+  <p class="publication-leads-read-only"><%= t("manager.publication_leads.read_only") %></p>
+<% end %>
+<%= render "manager/publication_leads/tabs", presenter: presenter %>
+<div id="publication_leads_list" class="publication-leads-list">
+  <%= render "manager/publication_leads/list", presenter: presenter %>
+</div>
+<% if presenter.paged? %>
+  <nav class="publication-leads-paging" aria-label="<%= t("manager.publication_leads.page_of", page: presenter.page, total: presenter.total_pages) %>">
+    <% if presenter.previous_page %>
+      <%= link_to t("manager.publication_leads.previous_page"),
+        manager_reserve_publication_leads_path(presenter.reserve, status: presenter.status, page: presenter.previous_page) %>
+    <% end %>
+    <span><%= t("manager.publication_leads.page_of", page: presenter.page, total: presenter.total_pages) %></span>
+    <% if presenter.next_page %>
+      <%= link_to t("manager.publication_leads.next_page"),
+        manager_reserve_publication_leads_path(presenter.reserve, status: presenter.status, page: presenter.next_page) %>
+    <% end %>
+  </nav>
+<% end %>

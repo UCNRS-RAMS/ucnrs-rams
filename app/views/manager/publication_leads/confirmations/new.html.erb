@@ -1,0 +1,102 @@
+<turbo-frame id="modal-content">
+  <div class="modal-content publication-lead-confirm" data-modal-target="dialog openOnLoad">
+    <p class="screenreader-text">
+      <span id="modal-title"><%= t("manager.publication_leads.confirmation.title", reserve: current_reserve.name) %></span>
+      <span id="modal-description"><%= t("manager.publication_leads.confirmation.accessible_description") %></span>
+    </p>
+    <div class="close">
+      <%= image_tag "x.svg", height: "16px", width: "16px",
+        id: "x-icon",
+        data: { action: "click->modal#close" },
+        alt: t("alt.icon_x")
+      %>
+    </div>
+
+    <%= form_with model: @form,
+      scope: :publication_lead_confirm_form,
+      url: manager_reserve_publication_lead_confirmation_path(current_reserve, @lead.match_id),
+      method: :post,
+      data: { controller: "lead-project-choice" } do |form| %>
+      <%= hidden_field_tag :tab, params[:tab] %>
+      <section>
+        <header class="modal-header">
+          <h2><%= t("manager.publication_leads.confirmation.title", reserve: current_reserve.name) %></h2>
+        </header>
+        <p class="publication-lead-confirm-title"><cite><%= @lead.title %></cite></p>
+
+        <% if @form.errors.any? %>
+          <ul class="publication-lead-confirm-errors" role="alert">
+            <% @form.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <fieldset class="form-group publication-lead-confirm-projects">
+          <legend class="form-label"><%= t("manager.publication_leads.confirmation.link_to_project") %></legend>
+          <div class="publication-lead-confirm-choice">
+            <%= form.radio_button :project_choice, PublicationLeadConfirmForm::RESERVE_LEVEL %>
+            <%= form.label :project_choice, t("manager.publication_leads.confirmation.reserve_level"),
+              value: PublicationLeadConfirmForm::RESERVE_LEVEL %>
+          </div>
+
+          <% if @form.eligible_projects.suggested.any? || @form.eligible_projects.suggested_missing.any? %>
+            <fieldset>
+              <legend><%= t("manager.publication_leads.confirmation.suggested") %></legend>
+              <% @form.eligible_projects.suggested.each do |project| %>
+                <div class="publication-lead-confirm-choice">
+                  <%= form.radio_button :project_choice, project.id %>
+                  <%= form.label :project_choice, "##{project.id} #{project.title}", value: project.id %>
+                </div>
+              <% end %>
+              <% @form.eligible_projects.suggested_missing.each do |project| %>
+                <div class="publication-lead-confirm-choice disabled">
+                  <%= form.radio_button :project_choice, "missing-#{project.rams_project_id}", disabled: true %>
+                  <%= form.label :project_choice,
+                    "#{project.title} #{t('manager.publication_leads.confirmation.not_in_rams')}",
+                    value: "missing-#{project.rams_project_id}" %>
+                </div>
+              <% end %>
+            </fieldset>
+          <% end %>
+
+          <fieldset>
+            <legend><%= t("manager.publication_leads.confirmation.other_projects") %></legend>
+            <div class="publication-lead-confirm-choice">
+              <%= form.radio_button :project_choice, PublicationLeadConfirmForm::OTHER_PROJECT,
+                data: { "lead-project-choice-target": "otherChoice" } %>
+              <%= form.label :project_choice, t("manager.publication_leads.confirmation.other_project"),
+                value: PublicationLeadConfirmForm::OTHER_PROJECT %>
+            </div>
+            <div class="autocomplete form-group" data-controller="autocomplete"
+              data-autocomplete-url-value="<%= project_options_manager_reserve_publication_leads_path(current_reserve) %>">
+              <%= text_field_tag :other_project_search, @form.other_project_title,
+                placeholder: t("manager.publication_leads.confirmation.search_projects"),
+                aria: { label: t("manager.publication_leads.confirmation.search_projects") },
+                autocomplete: "off",
+                class: "form-input",
+                data: {
+                  "autocomplete-target": "input",
+                  action: "focus->lead-project-choice#chooseOther",
+                } %>
+              <%= form.hidden_field :other_project_id, data: { "autocomplete-target": "hidden" } %>
+              <div class="autocomplete-results-container">
+                <ul class="autocomplete-results" data-autocomplete-target="results"></ul>
+              </div>
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <div class="form-group">
+          <%= form.label :note, t("manager.publication_leads.confirmation.note"), class: "form-label" %>
+          <%= form.text_area :note, rows: 2, class: "form-input" %>
+        </div>
+        <p class="publication-lead-confirm-warning"><%= t("manager.publication_leads.confirmation.warning") %></p>
+      </section>
+      <section class="buttons">
+        <%= link_to t("cancel"), "#", class: "close", data: { action: "click->modal#close" } %>
+        <%= button_tag t("manager.publication_leads.confirmation.confirm"), class: "active", type: "submit" %>
+      </section>
+    <% end %>
+  </div>
+</turbo-frame>
