@@ -2929,6 +2929,11 @@ en:
           receive_iacuc_email: IACUC
           receive_drone_email: Drone
           receive_scuba_email: SCUBA
+          publication_leads: Publication Leads
+          review_publication_leads: Can confirm and dismiss publication leads
+          review_publication_leads_description: >-
+            Lets this person confirm or dismiss the FAIR Station publication
+            leads on Annual Report Part 5. Everyone at the reserve can view them.
       reserve_addendums:
         index:
           title: Reserve More Information

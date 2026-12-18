@@ -14,6 +14,7 @@ class ReservePersonnel < ApplicationRecord
   validates :receive_iacuc_email, inclusion: [true, false]
   validates :receive_drone_email, inclusion: [true, false]
   validates :receive_scuba_email, inclusion: [true, false]
+  validates :review_publication_leads, inclusion: [true, false]
 
   belongs_to :reserve
   belongs_to :user
