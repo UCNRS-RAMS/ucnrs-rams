@@ -1,10 +1,10 @@
 # FAIR Station publication leads in RAMS (Part 5)
 
-Status: draft for v1 · Pairs with: *FAIR Station outputs discovery: UI/UX Overview*
+Status: draft for v1, product decisions settled 18 Dec 2026 · Issue: CDLUC3/ngRAMS#272 · Pairs with: *FAIR Station outputs discovery: UI/UX Overview*
 
 ## 1. Summary
 
-FAIR Station finds research outputs (papers, datasets, theses…) that probably came from work at a reserve, scores them, and **stores the leads and every decision on them**. RAMS is the place where people review them: **Annual Report → Part 5 (Publications)** reads the reserve's leads from FAIR Station's API and replaces the current Zotero instructions. A reviewer **confirms** or **dismisses** each lead, and RAMS sends that decision straight back to FAIR Station. FAIR Station then writes confirmed outputs to the reserve's Zotero library.
+FAIR Station finds research outputs (papers, datasets, theses…) that probably came from work at a reserve, scores them, and **stores the leads and every decision on them**. RAMS is the place where people review them: **Annual Report → Part 5 (Publications)** reads the reserve's leads from FAIR Station's API and replaces the current Zotero instructions, which shrink to a collapsible "how to access Zotero" section. A reviewer **confirms** or **dismisses** each lead, and RAMS sends that decision straight back to FAIR Station. FAIR Station then writes confirmed outputs to the reserve's Zotero library. Once a month, RAMS emails each pilot reserve's opted-in staff about new leads.
 
 **RAMS stores almost nothing about this:**
 - a pilot flag on reserves;
@@ -13,7 +13,7 @@ FAIR Station finds research outputs (papers, datasets, theses…) that probably 
 
 Lead data and decisions live only in FAIR Station.
 
-Until FAIR Station's API exists, RAMS uses a fake client. It serves `spec/fixtures/files/fair_station/leads_response.json`, which **is the API response** defined in §5. A developer swaps in the real HTTP client when the API is ready.
+Until FAIR Station's API exists, RAMS uses a fake client. It serves `spec/fixtures/files/fair_station/leads_response.json`, which **is the API response** defined in §5. The FAIR Station developer writes the real HTTP client when the API is ready (D20).
 
 ## 2. Scope
 
@@ -24,38 +24,50 @@ Until FAIR Station's API exists, RAMS uses a fake client. It serves `spec/fixtur
 - Lead cards: collapsed view with the strongest reason, and an expanded view with all the evidence.
 - Confirm (with a project choice), dismiss (with an optional reason), and restore from Dismissed.
 - Per-person flags for reviewing and for email.
+- A monthly new-leads email, sent by a RAMS task that runs on a schedule (§10).
+- A collapsible "how to access Zotero" section on Part 5 (D1).
 - `Log` rows for decisions.
-- A FAIR Station client interface, a fake client backed by the fixture, and the real HTTP client (dev).
+- A FAIR Station client interface and a fake client backed by the fixture. The real HTTP client follows from the FAIR Station developer (D20).
 - An error state for when FAIR Station is unavailable.
 
 ### Not in v1
 - Bulk actions, filters and sort controls.
 - Any RAMS table for leads or decisions.
-- Any RAMS API endpoint for FAIR Station. *(Exception: if the email decision in §10 needs one.)*
+- Any RAMS API endpoint for FAIR Station. RAMS only calls FAIR Station, including for the email (§10).
 - Writing to Zotero from RAMS (FAIR Station does this).
-- Managers adding outputs themselves (they keep using Zotero).
+- Managers adding outputs in RAMS (they keep using Zotero; Part 5 shows how to reach it).
 - Undoing a confirm.
 - Merging duplicate leads.
+- Notifying anyone when a lead is deferred (D15).
+- A screen for turning leads on for a reserve (D19).
+- Showing decision `Log` rows anywhere in the RAMS UI (§11).
+- Fake lead data on any shared server (D19).
 
 ## 3. Decisions log
 
 | # | Decision |
 |---|---|
-| D1 | The leads interface **replaces the Part 5 content**. The Zotero URL, login and password are **no longer shown** on Part 5. The `zotero_*` columns on `reserves` **stay**: they're still edited on Reserve Info → Reserve details (`reserve_details_controller.rb`), which is where managers can still find their Zotero login. (The Flex Zotero report doesn't read them; `ZoteroPublicationPresenter` hard-codes group ids.) Reserves without `leads_enabled` keep the current Part 5 page. |
-| D2 | The Part 5 **approval box** (`annual_reports.part_5_approved`, Administrator only) stays, below the leads. |
-| D3 | Leads are **not tied to a report year**. Part 5 shows the reserve's current leads whichever fiscal year is open. Approving Part 5 for a year means the Administrator has worked through the leads available when they signed off. It doesn't require To review to be empty. *(Assumption.)* |
-| D4 | **`reserve_personnel.review_publication_leads`** is set in Reserve Info → Staff and Notifications. It's on for Administrators: existing ones through a backfill, new ones when `ReservePersonnelForm` creates them as Administrators. Other personnel see leads read-only. Super admins can act on any reserve. |
+| D1 | The leads interface **replaces the Part 5 directions**. The Zotero URL, login and password move into a **collapsible "How to access Zotero" section** below the leads, closed by default, so managers can still add outputs FAIR Station missed (§9.1). The `zotero_*` columns on `reserves` **stay**: they're still edited on Reserve Info → Reserve details (`reserve_details_controller.rb`). (The Flex Zotero report doesn't read them; `ZoteroPublicationPresenter` hard-codes group ids.) Reserves without `leads_enabled` keep the current Part 5 page. |
+| D2 | The Part 5 **approval box** (`annual_reports.part_5_approved`, Administrator only, D18) stays, below the leads. |
+| D3 | Leads are **not tied to a report year**. Part 5 shows the reserve's current leads whichever fiscal year is open. Approving Part 5 for a year means the Administrator has worked through the leads available when they signed off. It doesn't require To review to be empty. |
+| D4 | **`reserve_personnel.review_publication_leads`** is set in Reserve Info → Staff and Notifications, in the edit form next to Role. It's on for Administrators: existing ones through a backfill, new ones when `ReservePersonnelForm` creates them as Administrators. Changing someone's role later doesn't change the flag; whoever edits staff ticks or unticks it in the same form. Other personnel see leads read-only, apart from deferring (D15) and output kinds (D14). Super admins can act on any reserve. |
 | D5 | **A confirm is final.** Dismissed and deferred leads can be sent back to To review. |
-| D6 | On confirm, the reviewer can link the lead to: a project FAIR Station suggested; any project with at least one visit at the reserve; any project that chose this reserve on page 5 of project creation; or **No project (reserve-level)**. The page 5 choice comes from **`mm/proposed-projects`** (`ProjectReserveInterest`, `Project#reserve_interests`), which hasn't merged yet. |
-| D7 | Dismissing takes one click, with an **optional** reason (`not_this_reserve`, `duplicate`, `not_research_output`, `other`) and a note. *(Assumption.)* |
+| D6 | On confirm, the reviewer can link the lead to: a project FAIR Station suggested; any project with at least one visit at the reserve; any project that chose this reserve on page 5 of project creation; or **No project (reserve-level)**. The page 5 choice comes from **`mm/proposed-projects`** (`ProjectReserveInterest`, `Project#reserve_interests`), which hasn't merged yet, so that group is added after it merges (D21). |
+| D7 | Dismissing takes one click, with an **optional** reason (`not_this_reserve`, `duplicate`, `not_research_output`, `other`) and a note. The reason can only be picked right after dismissing (§9.5), not later from the Dismissed tab. |
 | D8 | **RAMS shows exactly what FAIR Station returns.** FAIR Station applies the cap of **30 pending per reserve**, the minimum score, and the Zotero exclusion. To review is always the **current** top 30: a lead nobody acts on can drop out when stronger ones arrive. A lead someone wants to keep should be deferred (D15). |
 | D9 | Duplicate leads for works without a DOI are accepted in the pilot; managers dismiss them as `duplicate`. |
 | D10 | **FAIR Station owns all lead and decision data.** RAMS reads leads and writes decisions through FAIR Station's API, and doesn't cache or copy them. |
-| D11 | RAMS stores only: `reserves.leads_enabled` and `reserves.publication_lead_excluded_kinds` (D14); `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`; and `Log` rows for decisions. If email option 1 is chosen (§10), also `api_clients.can_send_publication_lead_notifications`. |
-| D12 | If FAIR Station is down or slow, Part 5 shows "Couldn't load publication leads. Try again later." The approval box still works. |
-| D13 | The emails follow the existing pattern (a `ManagerMailer` email, `deliver_later`, a `receive_*_email` flag). **How they're triggered is open** (§10). |
+| D11 | RAMS stores only: `reserves.leads_enabled` and `reserves.publication_lead_excluded_kinds` (D14); `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`; and `Log` rows for decisions. FAIR Station keeps track of which leads have been emailed (`notified_at`, §5.5). |
+| D12 | If FAIR Station is down or slow, Part 5 shows "Couldn't load publication leads. Try again later." The approval box and the Zotero section still work. |
+| D13 | **The new-leads email is in v1.** It follows the existing pattern (a `ManagerMailer` email and a `receive_*_email` flag). A RAMS rake task, run **monthly** by the scheduler on the production server, asks FAIR Station for leads nobody has been emailed about, emails each reserve's opted-in staff, then tells FAIR Station they were emailed (§5.5, §5.6, §10). |
 | D14 | **Each reserve chooses which kinds of output it sees** (articles, books, theses, datasets…). The setting is stored in RAMS on `reserves`, so it applies to everyone at the reserve and persists between visits. RAMS sends it with every leads request, and **FAIR Station filters before the cap**, so the 30 are all kinds the reserve wants. **Anyone who can see the leads page can change it.** All kinds are shown by default. |
-| D15 | **Defer.** Any reserve personnel can move a pending lead to **Deferred** with an optional note (e.g. "Not sure. Pat, can you check?"). This lets a manager who isn't comfortable deciding hand a lead to a colleague who is. Deferred leads: stay until someone decides, whatever their score; **don't count toward the 30**; show who deferred them, when, and the note. Only people with `review_publication_leads` can confirm or dismiss. Anyone who can defer can also send a deferred lead back to To review. |
+| D15 | **Defer.** Any reserve personnel can move a pending lead to **Deferred** with an optional note (e.g. "Not sure. Pat, can you check?"). This lets a manager who isn't comfortable deciding hand a lead to a colleague who is. Deferred leads: stay until someone decides, whatever their score; **don't count toward the 30**; show who deferred them, when, and the note. Only people with `review_publication_leads` can confirm or dismiss. Anyone who can defer can also send a deferred lead back to To review. Editing a deferral note replaces it, and the card then shows the editor as "Deferred by". **Nobody is notified** when a lead is deferred; colleagues see the note on the Deferred tab. |
+| D16 | Confidence badges read **Strong match** (`confidence: "high"`) and **Possible match** (`"review"`). The spec's earlier "Needs review" clashed with the To review tab. |
+| D17 | Notes entered when confirming or dismissing **show on the Confirmed and Dismissed cards** (§9.2). |
+| D18 | **Part 5 approval stays Administrators only**, as today: `ReportsController` runs `is_administrator!` on `update` with no super-admin bypass. Super admins can review leads but can't tick Part 5 approved. |
+| D19 | **Rollout.** Demos run locally with the fake client, and fake data never appears on a shared server. RAMS production keeps `leads_enabled` off until FAIR Station has a production environment; then a developer turns it on for chosen reserves by console or SQL. There's no screen for it. |
+| D20 | **The FAIR Station developer writes `FairStation::HttpClient`** (§7) once their API is up. Until then RAMS ships with only the fake client, and shared servers show the error state. |
+| D21 | **Build without `mm/proposed-projects`.** The RAMS branch starts from main. The page 5 project group (D6) is added in a follow-up commit once that branch merges. Both branches change the Staff and Notifications files, so whichever merges second resolves a small conflict. |
 
 ## 4. Architecture
 
@@ -66,13 +78,17 @@ page load / tab switch ──GET  /api/v1/reserves/:id/leads?status=…──▶
 confirm modal / server check ──GET /api/v1/leads/:match_id?rams_reserve_id=──▶  one lead
 confirm / dismiss / restore ──POST /api/v1/leads/:match_id/decision──▶  stores decision
                                                                         → writes Zotero (confirmed)
+
+RAMS monthly email task
+monthly (scheduler) ──GET  /api/v1/reserves/:id/new_leads──────────▶  leads not yet emailed
+after sending ────────POST /api/v1/reserves/:id/new_leads/notified──▶  sets notified_at
 ```
 
-- These calls run synchronously in the request. No jobs are needed.
+- Page calls run synchronously in the request. The email task runs from the server's scheduler (§10). No job backend is needed.
 - RAMS checks permissions and works out which projects are eligible. FAIR Station checks state transitions and handles two reviewers acting at once.
-- `FairStation::Client` is an interface with two implementations:
-  - `FairStation::FakeClient` (development and test) serves the fixture and keeps decisions in memory or `Rails.cache`.
-  - `FairStation::HttpClient` (the real one) builds **its own Faraday connection**. It does **not** use `ExternalApis::HttpClient`, which hard-codes 60s/30s timeouts, retries POSTs up to 6 times, and swallows errors as nil.
+- `FairStation::Client` is an interface with three implementations:
+  - `FairStation::FakeClient` (development and test) serves the fixture and keeps decisions in a `tmp/` file in development and in memory in tests (§7).
+  - `FairStation::HttpClient` (the real one, written by the FAIR Station developer, D20) builds **its own Faraday connection**. It does **not** use `ExternalApis::HttpClient`, which hard-codes 60s/30s timeouts, retries POSTs up to 6 times, and swallows errors as nil.
   - `FairStation::UnavailableClient` always raises `Unavailable`.
 - `FairStation.client` chooses as follows:
 
@@ -83,7 +99,10 @@ confirm / dismiss / restore ──POST /api/v1/leads/:match_id/decision──▶
   | dev_server, staging, production | `HttpClient` | `UnavailableClient` |
 
   Outside development and test, **fixture data is never shown**: a missing URL just gives the error state. Nothing breaks at boot.
-- **FAIR Station has no production environment yet**; its pipeline only builds dev and staging. The pilot runs RAMS **staging** against **FAIR Station staging** (set `FAIR_STATION_API_URL` there). Keep `leads_enabled` off for production reserves until FAIR Station production exists.
+- **FAIR Station has no production environment yet**; its pipeline only builds dev and staging. Rollout (D19):
+  1. Demo locally with the fake client.
+  2. Integration-test RAMS staging against FAIR Station staging once the API and `HttpClient` exist (set `FAIR_STATION_API_URL` there).
+  3. Turn `leads_enabled` on for chosen production reserves only once FAIR Station production exists. Until then the code ships to production with leads off everywhere.
 
 ## 5. FAIR Station API contract (the JSON)
 
@@ -181,7 +200,7 @@ Request:
 | `dismissed` | pending | Dismiss. |
 | `dismissed` | dismissed | Add or change the reason and note on an existing dismissal (the inline reason picker, §9.5). |
 | `deferred` | pending | Defer (any reserve personnel). `note` holds the deferral note. |
-| `deferred` | deferred | Change the deferral note. |
+| `deferred` | deferred | Change the deferral note. The new note replaces the old one, and `deferred_by`/`deferred_at` become the sender and now (D15). |
 | `confirmed` | deferred | Confirm a deferred lead. Final. |
 | `dismissed` | deferred | Dismiss a deferred lead. |
 | `pending` | dismissed, deferred | Send back to To review (restore). |
@@ -214,6 +233,35 @@ Responses:
 - An unknown `signal` gets a generic reason ("Matched by FAIR Station") and must not raise.
 - The signals in the UI/UX overview that FAIR Station hasn't built yet (grant, station DOI, geospatial, registered sample, full-text section) are added here when they ship. **`grant` is the next likely one.** Its details would carry award ids and funders (`{ awards: [{ id, funder }] }`), shown in the expanded card as "Award: NSF 1149056 (National Science Foundation)". Leave room for it in the evidence partials.
 
+### 5.5 `GET /api/v1/reserves/:rams_reserve_id/new_leads?exclude_kinds[]=…`
+
+Used by the monthly email task (§10). Returns the leads nobody has been emailed about:
+- Leads that are **pending and in the current top 30** (the same rules as §5.1 `status=pending`, including `exclude_kinds[]`) and have **no `notified_at`**.
+- "In the top 30" matters because the email sends people to To review, so every emailed lead must be there. A lead first found months ago that has only just made the top 30 counts as new, which is why `first_found_at` can't be used.
+- Deferred, confirmed and dismissed leads are never returned. A lead that was emailed, then deferred and sent back to review, keeps its `notified_at`, so it isn't emailed again.
+- Items have the §5.1 shape, ordered by score desc. Not paged (at most 30).
+
+```jsonc
+{
+  "data": [ /* §5.1 items */ ],
+  "meta": {
+    "reserve": { "rams_reserve_id": 27, "name": "Quail Ridge Reserve" },
+    "count": 3,
+    "exclude_kinds": ["software"],
+    "generated_at": "ISO8601"
+  }
+}
+```
+
+### 5.6 `POST /api/v1/reserves/:rams_reserve_id/new_leads/notified`
+
+Request: `{ "match_ids": [9001, 9003, 9007] }`
+
+- Sets `notified_at` to now on each listed candidate of this reserve that doesn't have one yet. Repeating the call changes nothing.
+- Ids that are unknown or belong to another reserve are ignored and listed in the response.
+- `200` with `{ "data": { "notified": [9001, 9003], "ignored": [9007] } }`; `422` for an invalid body.
+- RAMS calls it only after the email has been handed to the mail server. If this call fails, the same leads go out again next month, which is acceptable.
+
 ## 6. What RAMS stores
 
 | Table | Column | Default | Purpose |
@@ -222,7 +270,7 @@ Responses:
 | `reserves` | `publication_lead_excluded_kinds` json | `[]` (show everything) | D14. Stores **group keys** from §9.6 (e.g. `["software", "other"]`), not FAIR Station kinds |
 | `reserve_personnel` | `review_publication_leads` boolean | false; backfill true for Administrators | D4 |
 | `reserve_personnel` | `receive_publication_leads_email` boolean | false; backfill true for Administrators | D13 |
-| `logs` (existing) | one row per decision | – | Activity feed (§11) |
+| `logs` (existing) | one row per decision | – | Audit trail, not shown in the UI (§11) |
 
 Backfill (in the migration): `UPDATE reserve_personnel SET review_publication_leads = TRUE, receive_publication_leads_email = TRUE WHERE role = 'Administrator'`. `role` is a MySQL enum compared as a string, as in `is_administrator!`. `ReservePersonnelForm` sets both flags when it creates an Administrator.
 
@@ -230,12 +278,14 @@ Backfill (in the migration): `UPDATE reserve_personnel SET review_publication_le
 
 ## 7. FAIR Station client in RAMS
 
-Files follow the `app/services/external_apis/ror/` layout: `app/services/external_apis/fair_station/`, with `client.rb` (interface and factory), `http_client.rb`, `fake_client.rb`, `config.rb` and `lead.rb`.
+Files follow the `app/services/external_apis/ror/` layout: `app/services/external_apis/fair_station/`, with `client.rb` (interface and factory), `http_client.rb`, `fake_client.rb`, `config.rb` and `lead.rb`. That folder makes the classes `ExternalApis::FairStation::*` (as with `ExternalApis::Ror::Client`); this spec writes `FairStation::*` for short.
 
 **Interface:**
 - `leads(reserve_id:, status:, page:)` → `FairStation::LeadPage` (leads, counts, paging).
 - `lead(match_id:, reserve_id:)` → `FairStation::Lead` (§5.2).
 - `decide(match_id:, reserve_id:, status:, project_id:, dismiss_reason:, note:, user:)` → `FairStation::Lead`.
+- `new_leads(reserve_id:)` → an array of `FairStation::Lead` (§5.5).
+- `mark_notified(reserve_id:, match_ids:)` → the ids FAIR Station marked (§5.6).
 - Errors:
   - `FairStation::Unavailable` for a timeout, connection failure or 5xx.
   - `FairStation::AlreadyDecided` for a 409; it carries the lead.
@@ -244,7 +294,7 @@ Files follow the `app/services/external_apis/ror/` layout: `app/services/externa
 
 **`FairStation::Lead`** is a plain Ruby object (`ActiveModel::Model`) built from the §5.1 JSON. It has `#headline_evidence` (the most points; on a tie, the first in the array), `#suggested_projects`, `#decision` and `#openalex_only?` (no DOI, and the URL is OpenAlex). It isn't persisted.
 
-**`HttpClient`** (last item in the RAMS ticket, or a follow-up commit by the dev):
+**`HttpClient`** (written by the FAIR Station developer against their staging API, as a follow-up commit or PR, D20):
 - Builds its own `Faraday.new` connection; **not** `ExternalApis::HttpClient` (see §4).
 - Timeouts: open 2s, read 5s.
 - Retries GET once, on connection failure or 5xx only, and **never retries POST**.
@@ -257,6 +307,8 @@ Files follow the `app/services/external_apis/ror/` layout: `app/services/externa
 - In development, keeps decisions in `tmp/fair_station_fake_decisions.json`, so they survive server restarts. (Development's `:memory_store` cache wouldn't.) Delete the file to reset.
 - In test, keeps decisions in memory and resets between examples. (Test uses `:null_store`, so don't use `Rails.cache`.)
 - Builds the Confirmed and Dismissed responses from those decisions, and applies the same transition rules and 409 as §5.3.
+- Sorts the fixture's leads by score desc, as FAIR Station does. (The fixture itself isn't in score order.)
+- `new_leads` returns pending leads it hasn't marked notified; `mark_notified` records the ids in the same decisions store, so deleting the file also resets the email.
 - `FAIR_STATION_FAKE=unavailable` makes it raise `Unavailable`, for testing the error state.
 
 ## 8. Permissions
@@ -268,7 +320,7 @@ Helpers in `Manager::ApplicationController`:
 
 | Who | See leads | Change output kinds (§9.6) | Defer / send back to To review | Confirm / dismiss | Part 5 approval |
 |---|---|---|---|---|---|
-| Super admin | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Super admin | ✓ | ✓ | ✓ | ✓ | ✗ unless an Administrator at the reserve (D18) |
 | Personnel with `review_publication_leads` | ✓ | ✓ | ✓ | ✓ | Administrators only (as today) |
 | Other personnel | ✓ | ✓ | ✓ | ✗ | Administrators only |
 | Not personnel at this reserve | ✗ | ✗ | ✗ | ✗ | ✗ |
@@ -291,10 +343,12 @@ Part 5 · Publications
 │ [ To review (8) ] [ Deferred (n) ] [ Confirmed (n) ] [ Dismissed (n) ] │
 │ lead cards …                                                       │
 └────────────────────────────────────────────────────────────────────┘
+▸ Know of a publication that isn't here? How to access Zotero      (collapsed, D1)
 Report has been reviewed: [ ] Yes   [Save]     "Tick once you've reviewed the publication leads available for this year's report."
 ```
 
 - The current `form_with` wraps the Zotero directions. **Restructure it so the form wraps only the approval checkbox and Save**, and the leads frame sits outside it.
+- **Zotero section (D1):** a collapsed section (`<details>`, or `toggle_controller`) below the leads frame. Open, it shows the existing access line (step 1: library URL, username and password from the reserve's `zotero_*` columns) and the existing tip about the Zotero browser connector (step 5), reusing their `en.yml` text. The old search tips (steps 2–4 and 6) are dropped, since FAIR Station does that searching now. It sits outside the frame, so it works when FAIR Station is down.
 - The leads frame loads **lazily** (`loading: :lazy`), so a slow FAIR Station never delays the rest of Part 5 or the approval box.
 - **Error state (D12):** on `Unavailable`, the frame shows "Couldn't load publication leads. Try again later." with a Retry link.
 - **The tabs sit inside the frame**, because their counts come from `meta.counts` in the same API response. Putting them outside would mean a synchronous FAIR Station call on page load.
@@ -312,7 +366,7 @@ Report has been reviewed: [ ] Yes   [Save]     "Tick once you've reviewed the pu
 ### 9.2 Collapsed card (`_lead_card.html.erb` + `PublicationLeadPresenter`)
 
 ```
-Title (links to doi.org, new tab)                             [High] or [Needs review]
+Title (links to doi.org, new tab)                    [Strong match] or [Possible match]
 doi: 10.5555/…                         (or a "View OpenAlex record" link when there's no DOI)
 Venue · 2025 · Article                 (omit missing parts; "Other" for unknown kind)
 W. Halloway, D. Okafor-Reyes, P. Vantongeren +9 more        (first 3; omit if empty)
@@ -324,11 +378,12 @@ Project: Tick-borne allergy dynamics… (+2)   ·   First found 10 Nov 2026
 
 - With no DOI, the title isn't a link. The OpenAlex record isn't the publisher's page, so it gets its own small "View OpenAlex record" link.
 - Project line: the first suggested project's title, "+N" for the rest, or "Reserve-level match" when there are none.
+- Badge (D16): "Strong match" for `confidence: "high"`, "Possible match" for `"review"`.
 - No abstract and no numeric score.
 - Long titles wrap. The fixture has a ~300-character title with 12 authors to test this.
-- Deferred tab: "Deferred by NAME on DATE", the note in a quote block, then [Back to review] for everyone and [Dismiss] [Confirm] for reviewers.
-- Confirmed tab: "Confirmed by NAME on DATE · Project: X / Reserve-level". Project titles come from RAMS by `rams_project_id`.
-- Dismissed tab: "Dismissed by NAME on DATE · Reason", plus **Restore** for reviewers.
+- Deferred tab: "Deferred by NAME on DATE" (whoever last deferred it or edited the note, D15), the note in a quote block, then [Edit note] and [Back to review] for everyone and [Dismiss] [Confirm] for reviewers.
+- Confirmed tab: "Confirmed by NAME on DATE · Project: X / Reserve-level", then the confirm note in a quote block if there is one (D17). Project titles come from RAMS by `rams_project_id`.
+- Dismissed tab: "Dismissed by NAME on DATE · Reason", then the note in a quote block if there is one (D17), plus **Restore** for reviewers. The reason can't be changed here (D7).
 
 ### 9.3 Expanded evidence
 `toggle_controller` shows every evidence item, sorted by points desc. Each item has:
@@ -358,8 +413,8 @@ This can't be undone. FAIR Station will add it to the reserve's Zotero library.
 
 - **Eligible projects** (D6) are worked out in RAMS by `PublicationLeads::EligibleProjects.for(reserve, lead)` and checked on the server by `PublicationLeadConfirmForm`:
   - suggested projects that exist in RAMS;
-  - projects with ≥1 visit at the reserve that isn't `incomplete`, `cancelled` or `denied`. The existing `Project.with_visits_at_reserve` (`project.rb:241`) counts every visit, so add a scope rather than reuse it. This matches how `mm/proposed-projects` treats "submitted" (`where.not(status: :incomplete)`). *(Assumption: excluding cancelled and denied visits too.)*
-  - projects that chose this reserve on page 5: `Project.joins(:reserve_interests).where(project_reserve_interests: { reserve_id: })`. This is available once `mm/proposed-projects` merges.
+  - projects with ≥1 visit at the reserve that is `approved` or `in_review` (not `incomplete`, `cancelled` or `denied`), from any year. The existing `Project.with_visits_at_reserve` (`project.rb:241`) counts every visit, so add a scope rather than reuse it. This is close to how `mm/proposed-projects` treats "submitted" (`where.not(status: :incomplete)`), but also leaves out cancelled and denied visits.
+  - projects that chose this reserve on page 5: `Project.joins(:reserve_interests).where(project_reserve_interests: { reserve_id: })`. **Added in a follow-up commit once `mm/proposed-projects` merges (D21).** Until then the picker has the other groups only.
 - The confirm modal and the server check both get the lead from `FairStation.client.lead(...)` (§5.2). That gives the lead's real suggested projects, even if it has dropped out of the top 30 since the page loaded.
 - Suggested projects that aren't in RAMS (e.g. the fixture's 90001–90004 before seeding) are shown but can't be selected.
 - Autocomplete: `GET /manager/reserves/:reserve_id/publication_leads/project_options?q=`. Copy the `stimulus-autocomplete` pattern from `shared/projects/team_memberships/_form.html.erb`; don't reuse `VisitProjectMoveForm`.
@@ -368,11 +423,13 @@ This can't be undone. FAIR Station will add it to the reserve's Zotero library.
 - On `Unavailable`: a flash says "Couldn't reach FAIR Station. Your decision wasn't saved. Try again."
 
 ### 9.5 Defer, dismiss and restore
-- **Decide later** opens a small inline form: "Note for your colleagues (optional)" with [Cancel] [Defer]. It sends `deferred` with the note, and the card moves to Deferred.
-  - The note can be edited from the Deferred tab (sends `deferred` again).
+- **Decide later** opens a small inline form: "Note for your colleagues (optional)" with [Cancel] [Defer]. It sends `deferred` with the note, and the card moves to Deferred. Nobody is notified (D15).
+  - The note can be edited from the Deferred tab (sends `deferred` again). The new note replaces the old one, and the editor becomes "Deferred by".
   - **Back to review** sends `pending`, and the lead rejoins To review. It may not appear there if it's no longer in the top 30. Say so in the flash: "Sent back to review. It will show if it's still among the top 30 leads."
 - **Dismiss** happens immediately. The card is replaced by an inline panel: "Dismissed. Why? [Not at this reserve] [Duplicate] [Not research output] [Other…] · [Undo]".
   - Picking a reason sends `dismissed` again with that reason (§5.3).
+  - **Other…** opens a short note field with [Save]; it sends `dismissed` with reason `other` and the note.
+  - This panel is the only place to pick a reason (D7). Once the page moves on, the reason stays as it was.
   - **Undo** sends `pending`.
 - **Restore** (Dismissed tab) sends `pending`, and the lead returns to To review, with the same top-30 caveat as above.
 - Each decision writes a `Log` row. The same error handling applies as for confirm.
@@ -425,27 +482,45 @@ end
 
 `Manager::PublicationLeadSettingsController` handles `edit`/`update` for §9.6, with `confirm_current_reserve_manager!` and the `leads_enabled` 404.
 
-## 10. Email (trigger open)
+## 10. Monthly new-leads email
 
-The mailer follows the existing pattern: `ManagerMailer.with(reserve:, leads:).publication_leads_ready.deliver_later`, one email to all the reserve's personnel with `receive_publication_leads_email`. The body has the count, the top 3 titles with their headline reasons, and a button to Part 5.
+**Decided (D13):** RAMS sends it, from a task the production server's scheduler runs monthly. RAMS stores nothing about it; FAIR Station tracks what has been emailed (`notified_at`, §5.5, §5.6). The email only ever covers leads nobody has been emailed about, and deferred leads are never emailed again.
 
-**Open: what triggers it.** Neither RAMS nor FAIR Station schedules anything today. RAMS has no job backend or recurring jobs, and FAIR Station matching runs from rake tasks by hand. Prod RAMS runs on a separate Mac Mini, so someone with access to that machine has to check for cron or launchd jobs (`crontab -l`, `launchctl list`, `/Library/LaunchDaemons`); it can't be checked from a dev checkout.
+### 10.1 The task: `bin/rails publication_leads:send_new_leads_email`
 
-Options:
-Whatever the trigger, the email covers only leads nobody has seen before. Deferred leads are never emailed again.
+In `lib/tasks/publication_leads.rake`. For each reserve with `leads_enabled`:
+1. Skip the reserve if none of its personnel have `receive_publication_leads_email`. Its leads stay un-emailed, so whoever opts in first gets them the next month.
+2. Call `FairStation.client.new_leads(reserve_id:)`, passing the reserve's `exclude_kinds` like every other call (D14).
+3. Skip the reserve if there are none.
+4. Send `ManagerMailer.with(reserve:, leads:).publication_leads_ready` with **`deliver_now`**: one email to all the opted-in personnel. Not `deliver_later`: RAMS has no job backend, and the default in-process queue can drop jobs when a rake task exits.
+5. Call `mark_notified` with the emailed leads' `match_id`s.
 
-1. **FAIR Station calls a small RAMS endpoint (recommended).** After a matching run that finds new leads, FAIR Station sends `POST /api/v1/reserves/:id/publication_leads_notifications` with them. RAMS sends the email and stores nothing.
-   - RAMS **drops leads whose kind the reserve excludes** (D14), and sends nothing if none are left. FAIR Station doesn't need to know the setting.
-   - It needs `api_clients.can_send_publication_lead_notifications` (D11).
-   - FAIR Station needs a `notified_at` on the candidate to know what's new. `first_found_at` would miss an older lead that has only just made the top 30.
-   - FAIR Station knows when leads are new, so this doesn't depend on RAMS scheduling.
-2. **A RAMS rake task on cron.** It needs cron on the Mac Mini, and a stored "last run" that breaks D11 unless FAIR Station tracks `notified_at` and offers an endpoint to mark leads as notified.
-3. **FAIR Station sends the email itself.** It's simple, but it means sending personnel email addresses to FAIR Station.
-4. **No email in v1.** This is reasonable with only Quail Ridge in the pilot; managers check Part 5.
+- A failure at one reserve (`Unavailable`, a mail error) is logged and doesn't stop the others. Its leads go out next month.
+- It prints one line per reserve (emailed N leads to M people, or skipped and why) for the scheduler's log.
+- It's safe in every environment: with no `leads_enabled` reserves it does nothing, and without `FAIR_STATION_API_URL` it logs `Unavailable` for each reserve.
+
+### 10.2 The email
+- Subject: "N new publication leads for <Reserve>".
+- Body: the count, the top 3 titles with their headline reasons (§5.4 text), "and N more" when there are more, and a button to Part 5 for the current fiscal year.
+- Same layout as the other `ManagerMailer` emails. Send the copy to the group reviewing RAMS's automated messages.
+- Recipients: personnel at the reserve with `receive_publication_leads_email`. The flag joins `ReservePersonnel::EMAIL_FLAGS` once `mm/proposed-projects` merges; until then it's added to the Staff and Notifications table and form the same way as the current email flags (D21).
+
+### 10.3 Scheduling
+Someone with access to the production Mac Mini adds a monthly entry to the scheduler that already runs there (cron or launchd). This can't be checked from a dev checkout. With cron, for 7am on the 1st:
+
+```
+0 7 1 * * cd /path/to/rams && RAILS_ENV=production bin/rails publication_leads:send_new_leads_email >> log/publication_leads_email.log 2>&1
+```
+
+- FAIR Station's matching should run before then, so the email includes the month's new leads (§12).
+- The entry is harmless before any production reserve has leads on, so it can go in with the release.
+- Document it in `README.md`.
 
 ## 11. Logging
 
 Each successful decision writes one `Log` row. Write it only after FAIR Station returns 200.
+
+These rows are an **audit trail only**: they aren't shown anywhere in the RAMS UI. RAMS has no reserve activity page, and a project's Activity tab only lists logs whose `record` is that project. That's intended for v1.
 
 | Field | Value |
 |---|---|
@@ -466,7 +541,7 @@ Including `doi` and `title` makes these rows a cheap fallback record of decision
 
 ## 12. What FAIR Station needs to build
 
-1. **The read and write API (§5):** the list GET, the **single-lead GET** (§5.2), and the decision POST, which returns counts. Bearer auth for a RAMS token (nothing exists in this direction yet).
+1. **The read and write API (§5):** the list GET, the **single-lead GET** (§5.2), the decision POST, which returns counts, and the two email endpoints (§5.5, §5.6). Bearer auth for a RAMS token (nothing exists in this direction yet).
 2. **Lead selection:**
    - **All statuses:** exclude every candidate with `zotero_seed` evidence. Untrusted-library items sit pending at 1.0 and would fill the top 30; trusted-library items are auto-confirmed and would fill Confirmed.
    - **Pending:** no untitled outputs, then **`exclude_kinds[]`** (by `Output.kind`), then a **minimum score (TBD)**, then the top 30 by `CandidateMatch.ranked`. The kind filter must come before the cap.
@@ -493,7 +568,7 @@ Including `doi` and `title` makes these rows a cheap fallback record of decision
 
 5. **Confidence levels** derived from score.
    - **A `deferred` status** with `deferral_note`, `deferred_by_rams_user_id`, `deferred_by_name` and `deferred_at`, plus the §5.3 transitions. Deferred leads are a useful "uncertain" signal for tuning. Exclude them from the pending top 30.
-   - **Scheduled matching.** The overview's workflow assumes nightly or weekly runs, but matching only runs from rake tasks today. This needs the same job backend as the Zotero writes (item 9).
+   - **Scheduled matching.** The overview's workflow assumes nightly or weekly runs, but matching only runs from rake tasks today. This needs the same job backend as the Zotero writes (item 9). It should run at least monthly, before RAMS's email task on the 1st (§10.3).
 6. **Decision storage:**
    - `CandidateMatch` (or a new decisions table) needs `rams_project_id`, `dismiss_reason`, `note`, `decided_by_rams_user_id`, `decided_by_name` and `decided_at`.
    - Apply the §5.3 transition rules, checked inside `candidate.with_lock`, returning 409.
@@ -509,17 +584,20 @@ Including `doi` and `title` makes these rows a cheap fallback record of decision
    - It needs a **Zotero API key with write access** to each reserve's group, in encrypted credentials. Today's client only reads public groups, with no key.
    - Failures should be recorded and reported through `decision.zotero_status`.
    - Only Quail Ridge (group 323576) is configured.
-10. **A production environment.** The pipeline in `docs/architecture_decisions.md` only builds dev and staging. The pilot can run against staging; production RAMS needs production FAIR Station.
-11. Whatever triggers the email (§10), including `notified_at` for options 1 and 2.
+10. **A production environment.** The pipeline in `docs/architecture_decisions.md` only builds dev and staging. No production RAMS reserve turns leads on until FAIR Station production exists (D19); staging is for integration testing.
+11. **Email support (§10):** a `notified_at` on candidates, set only through §5.6, plus the §5.5 and §5.6 endpoints.
+12. **`FairStation::HttpClient` in RAMS** (§7, D20), built against FAIR Station staging.
 
 ## 13. Testing
 
 - **`FairStation::Lead`:** parsing the fixture, `headline_evidence` tie-break, unknown signal, missing venue/authors/DOI, `openalex_only?`.
 - **`PublicationLeads::KindGroups`:** every FAIR Station kind is in exactly one group, and group keys expand to the right kinds.
-- **`FakeClient`:** applies `exclude_kinds` to pending and to the counts; transitions including defer and back-to-review, deferred leads excluded from pending and not capped, 409, Deferred/Confirmed/Dismissed responses built from decisions, `lead(match_id:)`, the `tmp/` file in development, reset between examples in test, the forced-unavailable mode.
+- **`FakeClient`:** pending sorted by score; applies `exclude_kinds` to pending and to the counts; transitions including defer and back-to-review, deferred leads excluded from pending and not capped, 409, Deferred/Confirmed/Dismissed responses built from decisions, `lead(match_id:)`, `new_leads` and `mark_notified`, the `tmp/` file in development, reset between examples in test, the forced-unavailable mode.
 - **`FairStation.client` selection:** for each environment and URL combination in §4. Outside development and test, a missing URL gives `UnavailableClient`, never fixture data.
-- **`HttpClient`** (dev): stubbed with WebMock or the existing `stub_http_getter` pattern. Cover the request shape, error mapping (timeout → `Unavailable`, 409 → `AlreadyDecided`), that POST isn't retried, the 2s/5s timeouts, and that it never returns nil.
-- **Migration and personnel:** backfill for Administrators only; a new Administrator gets both flags.
+- **`HttpClient`** (FAIR Station developer, D20): WebMock isn't installed, so stub with the existing `stub_http_getter` pattern or Faraday's test adapter. Cover the request shape, error mapping (timeout → `Unavailable`, 409 → `AlreadyDecided`), that POST isn't retried, the 2s/5s timeouts, and that it never returns nil.
+- **Migration and personnel:** backfill for Administrators only; a new Administrator gets both flags; changing an existing person's role leaves the flags alone.
+- **Email task** (`spec/tasks/publication_leads_spec.rb`): skips reserves without `leads_enabled`, without opted-in personnel, or with no new leads; sends one email to the opted-in personnel only; passes `exclude_kinds`; marks leads notified only after sending; a second run sends nothing; `Unavailable` at one reserve doesn't stop the others.
+- **Mailer** (`ManagerMailer#publication_leads_ready`): subject with the count, the top 3 titles with reasons, "and N more", the Part 5 link.
 - **`dev:fair_station`** (`spec/tasks/dev_fair_station_spec.rb`, modelled on `spec/seeds/development_spec.rb`): it creates everything in §16; running it twice changes nothing; it aborts when id 27 or 90001–90003 already exist with a different name or title; it refuses to run outside development.
 - **Request specs** (`spec/requests/manager/publication_leads_spec.rb`):
   - each permission row in §8, including a super admin who isn't personnel, and personnel without the flag able to defer but not confirm or dismiss;
@@ -529,72 +607,71 @@ Including `doi` and `title` makes these rows a cheap fallback record of decision
   - a project not among the lead's suggested projects (from `lead(...)`), with no visit and no page 5 interest, is rejected;
   - decision responses replace the tab bar with the new counts;
   - output kinds settings: any personnel can save, unchecking every group fails validation, a `Log` row is written, and the leads request sends the expanded `exclude_kinds`;
-  - the flash messages for `Unavailable` and `AlreadyDecided`.
+  - the flash messages for `Unavailable` and `AlreadyDecided`;
+  - Part 5 approval: a super admin who isn't an Administrator at the reserve can't save it (D18).
 - **System spec** (Capybara + axe, `FakeClient`):
-  - review the fixture, expand evidence;
-  - confirm with a project, dismiss with a reason, restore;
+  - review the fixture (with "Strong match" and "Possible match" badges), expand evidence;
+  - confirm with a project and a note, and see the note on the Confirmed card; dismiss with "Other…" and a note, and see it on the Dismissed card; restore;
+  - the Zotero section starts collapsed and opens to show the reserve's login;
   - a user **without** the review flag defers with a note; a reviewer sees the note in Deferred and confirms it;
   - read-only view without the flag, where the output kinds setting can still be changed;
   - turning off Articles hides article leads and the To review count drops;
   - the error state when unavailable;
   - the approval box still saves.
 
-## 14. Tickets
+## 14. Build plan
 
-There's one ticket in each repo. Each is built on a single branch and tested there. The checklists are in build order; tick them off as commits on the branch.
+This spec is the plan for the whole feature, and CDLUC3/ngRAMS#272 is the only issue tracking it. The RAMS side is built on `feature/issue-272-publication-matching`. FAIR Station's side is §12; settle the §5 contract with its developer before they build it.
 
-### 14.1 RAMS: `feat(leads): FAIR Station publication leads on Part 5`
+The PR title uses the Conventional Commit format, e.g. `feat(leads): FAIR Station publication leads on Part 5` (release-please builds the changelog from it).
 
-Branch: `feature/issue-N-fair-station-leads`. The PR title uses the same Conventional Commit format (release-please builds the changelog from it).
+**`mm/proposed-projects` (D21):** this branch starts from main without it. That branch changes the same files (`reserve_personnel.rb`, the Staff and Notifications partials and controller, the personnel specs) and adds the `EMAIL_FLAGS` list and `Project#reserve_interests`. Keep changes to those files small; whichever branch merges second resolves the conflict.
 
-**Before starting:** merge `mm/proposed-projects` (or branch from it). It changes the same files (`reserve_personnel.rb`, the Staff and Notifications partials and controller, the personnel specs) and adds the `EMAIL_FLAGS` list and `Project#reserve_interests`.
+### 14.1 RAMS build order
 
-**Build order**
-- [ ] **Storage:** migration for `reserves.leads_enabled` and `publication_lead_excluded_kinds`, plus `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`, with the Administrator backfill. `ReservePersonnelForm` sets both flags for new Administrators. Add the email flag to `EMAIL_FLAGS`, and add both checkboxes to Staff and Notifications (§6).
+One commit per item, in this order.
+
+- [ ] **Storage:** migration for `reserves.leads_enabled` and `publication_lead_excluded_kinds`, plus `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`, with the Administrator backfill. `ReservePersonnelForm` sets both flags for new Administrators. Add the review checkbox next to Role in the staff edit form, and the email flag to the Staff and Notifications table and form like the current email flags (§6, D4).
 - [ ] **Client:** the `FairStation::Client` interface, `Lead`/`LeadPage`, the errors, `FakeClient` (fixture, `tmp/` decisions file in development, in-memory store in tests), `UnavailableClient`, and the environment selection (§4, §7). Fixture: `spec/fixtures/files/fair_station/leads_response.json`.
 - [ ] **Dev setup:** the `dev:fair_station` rake task and its spec (§16), so every later step can be checked in the browser.
-- [ ] **Part 5:** restructure the approval form, add the lazy `publication_leads` frame with tabs, counts, error state and empty states, and the approval help text (§9.1).
-- [ ] **Card and evidence:** presenter, collapsed card, expanded evidence with bold highlights, reason text in `en.yml` (§5.4, §9.2, §9.3).
-- [ ] **Confirm:** single-lead fetch, `EligibleProjects` (suggested, visited, page 5 interest), `PublicationLeadConfirmForm`, modal with autocomplete, `Log` row (§9.4, §11).
-- [ ] **Dismiss and restore:** inline reason panel, undo, restore from Dismissed (§9.5).
-- [ ] **Defer:** the Decide later form with a note, the Deferred tab, back to review, permissions for everyone (§9.5, D15).
+- [ ] **Part 5:** restructure the approval form, add the lazy `publication_leads` frame with tabs, counts, error state and empty states, the collapsible Zotero section, and the approval help text (§9.1).
+- [ ] **Card and evidence:** presenter, collapsed card with the Strong/Possible match badge, expanded evidence with bold highlights, reason text in `en.yml` (§5.4, §9.2, §9.3).
+- [ ] **Confirm:** single-lead fetch, `EligibleProjects` (suggested and visited), `PublicationLeadConfirmForm`, modal with autocomplete, `Log` row, note on the Confirmed card (§9.4, §11).
+- [ ] **Dismiss and restore:** inline reason panel with the "Other…" note, undo, restore from Dismissed, note on the Dismissed card (§9.5).
+- [ ] **Defer:** the Decide later form with a note, the Deferred tab, editing the note, back to review, permissions for everyone (§9.5, D15).
 - [ ] **Output kinds setting:** `KindGroups`, the settings modal and controller, `exclude_kinds` on every call (§9.6).
 - [ ] **Permissions:** helpers with `unless: super_admin?`, and each row of §8.
+- [ ] **Email:** `new_leads` and `mark_notified` on the client interface and `FakeClient`, `ManagerMailer#publication_leads_ready`, and the `publication_leads:send_new_leads_email` task (§10).
 - [ ] **Tests:** everything in §13, including the system spec with axe.
-- [ ] **HTTP client:** `FairStation::HttpClient` with its own Faraday connection, 2s/5s timeouts, GET-only retry and typed errors (§7). Build it on this branch against FAIR Station staging once §5 is live. Otherwise the dev adds it as a follow-up commit; nothing else changes.
-- [ ] **Docs:** `FAIR_STATION_API_URL` and `FAIR_STATION_API_TOKEN` in `docs/startup_env_variables.md`, and a "FAIR Station leads" section in `README.md` with the §16 steps.
+- [ ] **Docs:** `FAIR_STATION_API_URL` and `FAIR_STATION_API_TOKEN` in `docs/startup_env_variables.md`, and a "FAIR Station leads" section in `README.md` with the §16 steps and the monthly scheduler entry (§10.3).
 
-**Done when**
+### 14.2 Ready to merge when
+
 - After `bin/rails db:drop dev:prime && bin/rails db:migrate dev:fair_station`, signing in as `manager@single-tree.test` and opening `/manager/reserves/27/reports/2027/report_part_5` shows all 8 fixture leads.
 - A reviewer can confirm (with a project), dismiss (with a reason), restore and defer. A user without the flag can defer and change the output kinds, but can't confirm or dismiss.
 - Turning off a kind hides its leads and updates the To review count.
-- Stopping the fake client (`FAIR_STATION_FAKE=unavailable`) shows the error state, and the approval box still saves.
+- Stopping the fake client (`FAIR_STATION_FAKE=unavailable`) shows the error state, and the approval box and Zotero section still work.
+- Running `bin/rails publication_leads:send_new_leads_email` locally sends one email (visible at `/letter_opener`), and a second run sends nothing.
 - Reserves without `leads_enabled` see the old Part 5 page unchanged.
 - CI is green (RuboCop, RSpec, Jest, YARD).
 
-**Not in this ticket:** the new-leads email (§10, waiting on the trigger decision).
+### 14.3 After the first merge
 
-### 14.2 FAIR Station: `feat: publication leads API for RAMS`
+These land later, under the same issue:
 
-This is §12 as one ticket. Settle the §5 contract with RAMS before building.
-
-- [ ] **API:** list GET (`status` = pending, deferred, confirmed or dismissed; `exclude_kinds`; `meta.counts`), single-lead GET, decision POST (all §5.3 transitions under `with_lock`, 409, counts in the response), bearer auth for a RAMS token.
-- [ ] **Selection rules:** exclude `zotero_seed` everywhere; pending = titled, kind filter, minimum score, top 30; deferred outside the cap; confirmed and dismissed only with `decided_by`.
-- [ ] **Serializer:** signal mapping (§12.4), confidence levels, `last_seen_at`, `url` rule, authors rule, `station_name` highlights.
-- [ ] **Decision and deferral storage:** `rams_project_id` as a plain integer, reason, note, who and when, the deferral fields, restore clearing the snapshot.
-- [ ] **Data protection:** backups, and no destructive migrations on decision data.
-- [ ] **Venue and authors:** OpenAlex `authorships` and `primary_location`; DMP Works authors lifted out of the evidence signals.
-- [ ] **Job backend:** for scheduled matching and Zotero writes. Zotero writes need a write key, and failures are reported through `zotero_status`.
-- [ ] **Environments:** staging for the pilot; production before RAMS production can turn leads on.
-- [ ] **Email trigger support** (§10), once decided.
+- [ ] **Page 5 projects** (after `mm/proposed-projects` merges): add the page 5 group to `EligibleProjects` and the picker, with a spec (D6, D21).
+- [ ] **HTTP client** (FAIR Station developer, D20): `FairStation::HttpClient` with its own Faraday connection, 2s/5s timeouts, GET-only retry and typed errors (§7), built against FAIR Station staging once §5 is live. Nothing else changes.
+- [ ] **Scheduler entry** for the monthly email on the production Mac Mini (§10.3).
+- [ ] **Turn leads on** for chosen production reserves, once FAIR Station production exists (D19).
 
 ## 15. Open items
-- **Email trigger** (§10). Option 1 is recommended, or no email for the Quail Ridge pilot. Someone with Mac Mini access should check cron and launchd.
-- **Settle §5 with FAIR Station before it builds the API**, especially the single-lead GET (§5.2) and the decision response that includes counts.
+- **Scheduler on the production Mac Mini** (§10.3). Someone with access confirms what runs scheduled jobs there (`crontab -l`, `launchctl list`, `/Library/LaunchDaemons`) and adds the monthly email entry.
+- **Settle §5 with FAIR Station before it builds the API**, especially the single-lead GET (§5.2), the decision response that includes counts, and the email endpoints (§5.5, §5.6).
 - **Minimum score** for the pending list (FAIR Station).
-- **`mm/proposed-projects`** hasn't merged. Its last commit was 10 Nov, and its history shows a revert and a re-apply. The RAMS ticket needs it merged first (shared files, and the page 5 group). Find out when it will land.
+- **`mm/proposed-projects`** hasn't merged (last commit 10 Nov). The RAMS build no longer waits for it (D21); only the page 5 project group does (§14.3). Find out when it will land.
+- **Email copy** (§10.2) goes to the group reviewing RAMS's automated messages.
 - FAIR Station API auth details (how RAMS's token is issued and stored on the FAIR Station side).
-- **FAIR Station production environment.** It isn't planned yet, and it blocks turning leads on in production RAMS.
+- **FAIR Station production environment.** It isn't planned yet, and it blocks turning leads on in production RAMS (D19).
 - Whether RAMS should show `zotero_status` (e.g. "Zotero write failed") after v1.
 
 ## 16. Local development
@@ -644,5 +721,6 @@ With Docker, prefix the commands with `docker compose exec web`.
   - the View Only user from §16.1: can defer but not confirm or dismiss
   - `admin@rams.test`: super admin, no personnel rows
 - **Open** `http://localhost:3000/manager/reserves/27/reports/2027/report_part_5` (FY 2026–27). The Reports link in the navbar goes to `/2026` (FY 2025–26), which shows the same leads.
-- **Reset decisions:** `rm tmp/fair_station_fake_decisions.json`
+- **Reset decisions:** `rm tmp/fair_station_fake_decisions.json` (this also resets which leads have been emailed)
 - **Test the error state:** `FAIR_STATION_FAKE=unavailable bin/dev`
+- **Test the email:** `bin/rails publication_leads:send_new_leads_email`, then open `http://localhost:3000/letter_opener`. Running it again sends nothing until you reset decisions.
