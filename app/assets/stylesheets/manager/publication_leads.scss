@@ -1,0 +1,299 @@
+@use "variables" as *;
+
+// FAIR Station publication leads on Annual Report Part 5.
+.manager.reports .report {
+  .publication-leads-intro {
+    font-size: 0.9375rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .publication-leads {
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+
+  .publication-leads-loading,
+  .publication-leads-empty,
+  .publication-leads-read-only {
+    color: $dark-bluegray;
+  }
+
+  .publication-leads-unavailable {
+    background-color: $light-red;
+    border: 1px solid $red;
+    border-radius: 3px;
+    padding: 0.75rem;
+
+    p {
+      margin: 0 0 0.5rem;
+    }
+  }
+
+  .publication-leads-tabs ul {
+    border-bottom: 1px solid $dark-bluegray;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+
+    a {
+      color: $dark-bluegray;
+      display: inline-block;
+      font-weight: $semi-bold;
+      padding-bottom: 0.25rem;
+      text-decoration: none;
+
+      &.active {
+        border-bottom: 6px solid $sky-blue;
+        color: $navy-blue;
+      }
+    }
+  }
+
+  .lead-card {
+    background-color: $white;
+    border: 1px solid $gray;
+    border-radius: 3px;
+    margin-bottom: 1rem;
+    padding: 1rem;
+
+    p {
+      margin: 0.25rem 0;
+    }
+  }
+
+  .lead-card-header {
+    align-items: flex-start;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+
+  .lead-card-title {
+    font-size: 1rem;
+    font-weight: $semi-bold;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .lead-badge {
+    border: 1px solid $gray;
+    border-radius: 1rem;
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: $semi-bold;
+    padding: 0.125rem 0.625rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &.lead-badge--strong {
+      background-color: $green;
+      border-color: $lightgreen;
+    }
+
+    &.lead-badge--possible {
+      background-color: $yellow;
+      border-color: $medium-dark-gold;
+    }
+  }
+
+  .lead-card-doi,
+  .lead-card-details,
+  .lead-card-authors,
+  .lead-card-meta,
+  .lead-evidence-source {
+    color: $dark-bluegray;
+  }
+
+  .lead-card-reason {
+    font-weight: $medium;
+  }
+
+  .lead-card-note {
+    border-left: 4px solid $gray;
+    margin: 0.5rem 0;
+    padding-left: 0.75rem;
+    white-space: pre-line;
+  }
+
+  .lead-card-footer {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+  }
+
+  .lead-evidence {
+    flex: 1 1 20rem;
+
+    summary {
+      color: $dark-sky-blue;
+      cursor: pointer;
+      font-weight: $medium;
+    }
+
+    > ul {
+      list-style: none;
+      margin: 0.5rem 0 0;
+      padding: 0;
+    }
+
+    em {
+      background-color: $light-gold;
+      font-style: normal;
+      font-weight: $semi-bold;
+    }
+  }
+
+  .lead-evidence-item {
+    border-top: 1px solid $lightgray;
+    padding: 0.5rem 0;
+  }
+
+  .lead-evidence-reason {
+    font-weight: $medium;
+  }
+
+  .lead-evidence-label {
+    font-weight: $medium;
+  }
+
+  .lead-evidence-people {
+    margin: 0.25rem 0;
+    padding-left: 1.25rem;
+  }
+
+  .lead-evidence-source {
+    font-size: 0.75rem;
+  }
+
+  .lead-card-actions,
+  .lead-dismissed-actions,
+  .lead-dismiss-reasons {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .lead-dismissed-actions {
+    justify-content: space-between;
+    margin-top: 0.5rem;
+  }
+
+  .lead-action {
+    background-color: $white;
+    border: 1px solid $gray;
+    border-radius: 3px;
+    color: $navy-blue;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: $medium;
+    padding: 0.5rem 0.75rem;
+    text-decoration: none;
+
+    &.lead-action--primary {
+      background-color: $gold;
+      border-color: $medium-dark-gold;
+    }
+  }
+
+  .lead-card--dismissed {
+    background-color: $light-gray;
+  }
+
+  .lead-dismiss-other {
+    &[open] {
+      flex-basis: 100%;
+    }
+
+    summary {
+      display: inline-block;
+      list-style: none;
+    }
+
+    form {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+  }
+
+  .publication-leads-paging {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+  }
+
+  .zotero-access {
+    margin-bottom: 2rem;
+
+    summary {
+      cursor: pointer;
+      font-weight: $medium;
+    }
+
+    ul {
+      margin-top: 0.75rem;
+    }
+
+    li {
+      margin: 0.75rem 0;
+    }
+  }
+
+  .review-help {
+    color: $dark-bluegray;
+    font-size: 0.8125rem;
+    margin-top: 0.25rem;
+  }
+}
+
+.publication-lead-confirm {
+  .publication-lead-confirm-title {
+    margin-top: 0;
+  }
+
+  .publication-lead-confirm-errors {
+    color: $red;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0 0 0.75rem;
+    padding: 0;
+
+    legend {
+      font-weight: $semi-bold;
+      margin-bottom: 0.375rem;
+    }
+
+    fieldset legend {
+      color: $dark-bluegray;
+      font-size: 0.8125rem;
+      margin-top: 0.5rem;
+    }
+  }
+
+  .publication-lead-confirm-choice {
+    align-items: flex-start;
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
+
+    &.disabled label {
+      color: $dark-bluegray;
+    }
+  }
+
+  .publication-lead-confirm-warning {
+    font-weight: $medium;
+  }
+}

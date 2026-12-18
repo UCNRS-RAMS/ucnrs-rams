@@ -1,0 +1,88 @@
+<article id="<%= lead.dom_id %>" class="lead-card" aria-labelledby="<%= lead.dom_id %>_title">
+  <header class="lead-card-header">
+    <h3 id="<%= lead.dom_id %>_title" class="lead-card-title">
+      <% if lead.title_url %>
+        <%= link_to lead.title_url, target: "_blank", rel: "noopener" do %>
+          <%= lead.title %><span class="visually-hidden"> <%= t("manager.publication_leads.card.opens_in_new_tab") %></span>
+        <% end %>
+      <% else %>
+        <%= lead.title %>
+      <% end %>
+    </h3>
+    <span class="<%= lead.badge_class %>"><%= lead.badge_label %></span>
+  </header>
+
+  <% if lead.doi.present? %>
+    <p class="lead-card-doi"><%= t("manager.publication_leads.card.doi", doi: lead.doi) %></p>
+  <% elsif lead.openalex_url %>
+    <p class="lead-card-doi">
+      <%= link_to lead.openalex_url, target: "_blank", rel: "noopener" do %>
+        <%= t("manager.publication_leads.card.view_openalex") %><span class="visually-hidden"> <%= t("manager.publication_leads.card.opens_in_new_tab") %></span>
+      <% end %>
+    </p>
+  <% end %>
+
+  <% if lead.details_line.present? %>
+    <p class="lead-card-details"><%= lead.details_line %></p>
+  <% end %>
+  <% if lead.authors.any? %>
+    <p class="lead-card-authors"><%= lead.short_authors %></p>
+  <% end %>
+  <% if lead.headline_reason %>
+    <p class="lead-card-reason"><span aria-hidden="true">★</span> <%= lead.headline_reason %></p>
+  <% end %>
+
+  <% if tab == "pending" %>
+    <p class="lead-card-meta">
+      <%= t("manager.publication_leads.card.project_line", project: lead.project_line) %>
+      <% if lead.first_found_on %>
+        · <%= t("manager.publication_leads.card.first_found", date: lead.first_found_on) %>
+      <% end %>
+    </p>
+  <% elsif lead.decided_line %>
+    <p class="lead-card-decided"><%= lead.decided_line %></p>
+    <% if lead.decision_note %>
+      <blockquote class="lead-card-note"><%= lead.decision_note %></blockquote>
+    <% end %>
+  <% end %>
+
+  <div class="lead-card-footer">
+    <details class="lead-evidence">
+      <summary><%= t("manager.publication_leads.card.show_evidence") %></summary>
+      <ul>
+        <% lead.evidence.each do |evidence| %>
+          <%= render "manager/publication_leads/evidence", evidence: evidence %>
+        <% end %>
+      </ul>
+      <% if lead.more_authors? %>
+        <p class="lead-evidence-authors">
+          <strong><%= t("manager.publication_leads.card.all_authors") %></strong>
+          <%= lead.authors.map(&:name).join(", ") %>
+        </p>
+      <% end %>
+    </details>
+
+    <% if can_review %>
+      <div class="lead-card-actions">
+        <% if tab == "pending" %>
+          <%= button_to t("manager.publication_leads.card.dismiss"),
+            manager_reserve_publication_lead_dismissal_path(current_reserve, lead.match_id),
+            params: { tab: tab },
+            class: "lead-action",
+            aria: { label: t("manager.publication_leads.card.dismiss_label", title: lead.title.truncate(80)) } %>
+          <%= link_to t("manager.publication_leads.card.confirm"),
+            new_manager_reserve_publication_lead_confirmation_path(current_reserve, lead.match_id, tab: tab),
+            class: "lead-action lead-action--primary",
+            data: { turbo_frame: "modal-content" },
+            aria: { label: t("manager.publication_leads.card.confirm_label", title: lead.title.truncate(80)) } %>
+        <% elsif tab == "dismissed" %>
+          <%= button_to t("manager.publication_leads.card.restore"),
+            manager_reserve_publication_lead_restoration_path(current_reserve, lead.match_id),
+            params: { tab: tab },
+            class: "lead-action",
+            aria: { label: t("manager.publication_leads.card.restore_label", title: lead.title.truncate(80)) } %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</article>

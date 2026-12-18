@@ -1,0 +1,3 @@
+<%= turbo_stream.replace @lead.dom_id,
+  partial: "manager/publication_leads/dismissed_panel", locals: { lead: @lead, tab: params[:tab] } %>
+<%= turbo_stream.replace "flash", partial: "shared/flash" %>
