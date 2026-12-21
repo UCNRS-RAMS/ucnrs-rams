@@ -1,0 +1,35 @@
+<li class="lead-evidence-item">
+  <p class="lead-evidence-reason"><%= publication_lead_reason(evidence) %></p>
+  <% if evidence.project %>
+    <p class="lead-evidence-project">
+      <%= t("manager.publication_leads.card.project") %> <%= publication_lead_project(evidence.project) %>
+    </p>
+  <% end %>
+  <% if evidence.people.any? %>
+    <ul class="lead-evidence-people">
+      <% evidence.people.each do |person| %>
+        <li><%= publication_lead_person(person) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% evidence.highlights.each do |highlight| %>
+    <p class="lead-evidence-highlight">
+      <span class="lead-evidence-label"><%= highlight.label %>:</span>
+      “<%= sanitize(highlight.fragment, tags: %w[em], attributes: []) %>”
+    </p>
+  <% end %>
+  <% if evidence.institution_name.present? %>
+    <p>
+      <%= evidence.institution_name %>
+      <% if evidence.institution_ror_url %>
+        (<%= link_to t("manager.publication_leads.evidence.ror"), evidence.institution_ror_url, target: "_blank", rel: "noopener" %>)
+      <% end %>
+    </p>
+  <% end %>
+  <% evidence.awards.each do |award| %>
+    <p><%= t("manager.publication_leads.evidence.award", id: award.id, funder: award.funder) %></p>
+  <% end %>
+  <% if evidence.source.present? %>
+    <p class="lead-evidence-source"><%= t("manager.publication_leads.evidence.source", source: evidence.source) %></p>
+  <% end %>
+</li>

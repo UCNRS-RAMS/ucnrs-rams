@@ -1,0 +1,75 @@
+<article id="<%= lead.dom_id %>" class="lead-card" aria-labelledby="<%= lead.dom_id %>_title">
+  <header class="lead-card-header">
+    <h3 id="<%= lead.dom_id %>_title" class="lead-card-title">
+      <%= publication_lead_title(lead) %>
+    </h3>
+    <span class="<%= lead.badge_class %>"><%= lead.badge_label %></span>
+  </header>
+
+  <% if (identifier = publication_lead_identifier(lead)) %>
+    <p class="lead-card-doi"><%= identifier %></p>
+  <% end %>
+
+  <% if lead.details_line.present? %>
+    <p class="lead-card-details"><%= lead.details_line %></p>
+  <% end %>
+  <% if lead.authors.any? %>
+    <p class="lead-card-authors">
+      <%= publication_lead_people(lead.first_authors) %>
+      <% if lead.more_authors_count.positive? %>
+        <%= t("manager.publication_leads.card.more", count: lead.more_authors_count) %>
+      <% end %>
+    </p>
+  <% end %>
+  <% if lead.headline_evidence %>
+    <p class="lead-card-reason"><%= publication_lead_reason(lead.headline_evidence) %></p>
+  <% end %>
+
+  <% if tab == "pending" %>
+    <p class="lead-card-meta">
+      <% if lead.projects.any? %>
+        <%= t("manager.publication_leads.card.possible_projects", count: lead.projects.size) %>
+        <%= publication_lead_projects(lead.first_projects) %>
+        <% if lead.more_projects_count.positive? %>
+          <%= t("manager.publication_leads.card.more", count: lead.more_projects_count) %>
+        <% end %>
+      <% else %>
+        <%= t("manager.publication_leads.card.no_project_record") %>
+      <% end %>
+    </p>
+  <% elsif lead.decided_line %>
+    <p class="lead-card-decided">
+      <%= lead.decided_line %>
+      <% if lead.confirmed_project %>
+        · <%= t("manager.publication_leads.card.project") %> <%= publication_lead_project(lead.confirmed_project) %>
+      <% elsif tab == "confirmed" %>
+        · <%= t("manager.publication_leads.card.reserve_level") %>
+      <% elsif lead.dismiss_reason %>
+        · <%= lead.dismiss_reason %>
+      <% end %>
+    </p>
+    <% if lead.dismiss_note %>
+      <blockquote class="lead-card-note"><%= lead.dismiss_note %></blockquote>
+    <% end %>
+  <% end %>
+
+  <div class="lead-card-footer">
+    <details class="lead-evidence">
+      <summary><%= t("manager.publication_leads.card.show_evidence") %></summary>
+      <ul>
+        <% lead.evidence.each do |evidence| %>
+          <%= render "manager/publication_leads/evidence", evidence: evidence %>
+        <% end %>
+      </ul>
+      <% if lead.more_authors_count.positive? %>
+        <p class="lead-evidence-authors">
+          <strong><%= t("manager.publication_leads.card.all_authors") %></strong>
+          <%= publication_lead_people(lead.authors) %>
+        </p>
+      <% end %>
+      <% if lead.first_found_on %>
+        <p class="lead-evidence-found"><%= t("manager.publication_leads.card.first_found", date: lead.first_found_on) %></p>
+      <% end %>
+    </details>
+  </div>
+</article>
