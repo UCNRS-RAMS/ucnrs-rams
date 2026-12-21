@@ -6,6 +6,12 @@ module ExternalApis
     # fixture's leads for any reserve and applies decisions with the same
     # transition rules as §5.3. Decisions live in tmp/ in development, so they
     # survive restarts (delete the file to reset), and in memory in test.
+    #
+    # It sits in app/ rather than spec/ because the development server uses it
+    # too. Production loads the class at boot but never builds one
+    # (FairStation.client), so the fixture under spec/ is never read there.
+    # It copies FAIR Station's transition rules, so if §5.3 changes, this
+    # needs the same change.
     class FakeClient < Client
       FIXTURE_PATH = Rails.root.join("spec/fixtures/files/fair_station/leads_response.json")
       DEVELOPMENT_STORE_PATH = Rails.root.join("tmp/fair_station_fake_decisions.json")
