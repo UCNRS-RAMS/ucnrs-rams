@@ -2,7 +2,7 @@
 
 # Shared setup for the FAIR Station publication leads on Annual Report Part 5
 # (docs/specs/fair-station-publication-leads.md). Lead data lives in FAIR
-# Station.
+# Station; RAMS only checks who may act and records decisions in the log.
 class Manager::PublicationLeads::BaseController < Manager::ApplicationController
   VISIBLE_STATUSES = Manager::PublicationLeads::IndexPresenter::TABS
 
@@ -24,10 +24,66 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
     fair_station.leads(reserve_id: current_reserve.id, status: status, **options)
   end
 
+  def match_id
+    params[:publication_lead_match_id] || params[:match_id]
+  end
+
+  def current_tab
+    VISIBLE_STATUSES.include?(params[:tab]) ? params[:tab] : "pending"
+  end
+
+  def decision
+    PublicationLeadDecision.new(reserve: current_reserve, user: current_user, client: fair_station)
+  end
+
   def index_presenter(lead_page)
     Manager::PublicationLeads::IndexPresenter.new(
       reserve: current_reserve,
       lead_page: lead_page,
+      can_review: can_review_publication_leads?,
     )
+  end
+
+  # Re-renders the leads area after a decision that FAIR Station refused, so
+  # the reviewer sees the lead as it now stands.
+  def render_refreshed_leads(message, status:)
+    flash.now[:alert] = message
+    @presenter = index_presenter(lead_page(status: current_tab))
+    render "manager/publication_leads/refresh", formats: [ :turbo_stream ], status: status
+  rescue ExternalApis::FairStation::Unavailable
+    render_unavailable_decision
+  end
+
+  def render_unavailable_decision
+    flash.now[:alert] = I18n.t("manager.publication_leads.flash.unavailable")
+    render turbo_stream: turbo_stream.replace("flash", partial: "shared/flash"), status: :service_unavailable
+  end
+
+  def handle_refused_decision(error)
+    case error
+    when ExternalApis::FairStation::AlreadyDecided
+      name = error.lead.decision&.decided_by&.name || error.lead.deferral&.deferred_by&.name
+      message = I18n.t("manager.publication_leads.flash.already_decided", name: ERB::Util.html_escape(name))
+      render_refreshed_leads(message, status: :conflict)
+    when ExternalApis::FairStation::NotFound
+      render_refreshed_leads(I18n.t("manager.publication_leads.flash.not_found"), status: :not_found)
+    when ExternalApis::FairStation::Unavailable
+      render_unavailable_decision
+    when ExternalApis::FairStation::Invalid
+      render_refreshed_leads(I18n.t("manager.publication_leads.flash.invalid"), status: :unprocessable_entity)
+    else
+      raise error
+    end
+  end
+
+  # Tabs and the empty state after a decision. FAIR Station sends fresh counts
+  # with each decision; if it ever doesn't, fetch them (spec §9.1).
+  def decision_presenter(result)
+    counts = result.counts.presence || lead_page(status: current_tab).counts
+    index_presenter(ExternalApis::FairStation::LeadPage.new(leads: [], status: current_tab, counts: counts))
+  end
+
+  def lead_presenter(lead)
+    Manager::PublicationLeads::LeadPresenter.wrap([ lead ], reserve: current_reserve).first
   end
 end

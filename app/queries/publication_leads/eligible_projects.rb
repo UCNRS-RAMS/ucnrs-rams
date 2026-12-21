@@ -1,0 +1,55 @@
+# frozen_string_literal: true
+
+module PublicationLeads
+  # The projects a reviewer may link a confirmed lead to (spec D6, §9.4): the
+  # projects FAIR Station suggested that exist in RAMS, and any project with an
+  # approved or in-review visit at the reserve, from any year. Projects that
+  # chose the reserve on page 5 join once mm/proposed-projects merges (D21).
+  class EligibleProjects
+    VISIT_STATUSES = %w[approved in_review].freeze
+    # Any RAMS page of a project, such as /projects/123 or
+    # /manager/reserves/27/projects/123/summary.
+    PROJECT_URL = %r{/projects/(\d+)}
+
+    def self.visited(reserve)
+      Project.where(id: Visit.where(reserve: reserve, status: VISIT_STATUSES).select(:project_id))
+    end
+
+    # query: part of a title, a project number, or the URL of a RAMS project page.
+    def self.search(reserve, query)
+      projects = visited(reserve)
+      query = query.to_s.strip
+      return projects if query.blank?
+
+      id_in_url = query[PROJECT_URL, 1]
+      return projects.where(id: id_in_url) if id_in_url
+
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query)}%"
+      projects.where(Project.arel_table[:title].matches(pattern))
+        .or(projects.where(id: query.delete_prefix("#").to_i))
+    end
+
+    def initialize(reserve:, lead:)
+      @reserve = reserve
+      @lead = lead
+    end
+
+    # Suggested projects that exist in RAMS, in FAIR Station's order.
+    def suggested
+      @suggested ||= begin
+        found = Project.where(id: lead.suggested_project_ids).index_by(&:id)
+        lead.suggested_project_ids.filter_map { |id| found[id] }
+      end
+    end
+
+    def include?(project_id)
+      project_id = project_id.to_i
+      suggested.any? { |project| project.id == project_id } ||
+        self.class.visited(reserve).exists?(id: project_id)
+    end
+
+    private
+
+    attr_reader :reserve, :lead
+  end
+end

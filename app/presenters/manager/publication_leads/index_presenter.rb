@@ -10,9 +10,14 @@ class Manager::PublicationLeads::IndexPresenter
 
   delegate :status, :counts, :page, :total_pages, :previous_page, :next_page, to: :lead_page
 
-  def initialize(reserve:, lead_page:)
+  def initialize(reserve:, lead_page:, can_review:)
     @reserve = reserve
     @lead_page = lead_page
+    @can_review = can_review
+  end
+
+  def can_review?
+    @can_review
   end
 
   def leads

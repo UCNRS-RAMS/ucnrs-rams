@@ -1,3 +1,6 @@
+<% unless presenter.can_review? %>
+  <p class="publication-leads-read-only"><%= t("manager.publication_leads.read_only") %></p>
+<% end %>
 <%= render "manager/publication_leads/tabs", presenter: presenter %>
 <div id="publication_leads_list" class="publication-leads-list">
   <%= render "manager/publication_leads/list", presenter: presenter %>

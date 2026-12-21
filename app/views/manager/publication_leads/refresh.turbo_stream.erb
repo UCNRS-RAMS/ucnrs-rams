@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "modal-content", partial: "modals/empty" %>
+<%= turbo_stream.replace "flash", partial: "shared/flash" %>
+<%= turbo_stream.update "publication_leads", partial: "manager/publication_leads/leads", locals: { presenter: @presenter } %>
