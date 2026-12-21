@@ -20,8 +20,14 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
     @fair_station ||= ExternalApis::FairStation.client
   end
 
+  # Every request for leads leaves out the types this reserve doesn't review.
   def lead_page(status:, **options)
-    fair_station.leads(reserve_id: current_reserve.id, status: status, **options)
+    fair_station.leads(
+      reserve_id: current_reserve.id,
+      status: status,
+      exclude_kinds: PublicationLeads::KindGroups.excluded_kinds_at(current_reserve),
+      **options,
+    )
   end
 
   def match_id

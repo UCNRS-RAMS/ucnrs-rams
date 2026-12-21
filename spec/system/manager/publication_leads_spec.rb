@@ -92,4 +92,31 @@ RSpec.describe "Reviewing FAIR Station publication leads on Part 5", js: true do
     click_link "Confirmed (1)"
     expect(page).to have_link(project.title)
   end
+
+  it "reviews only the types an Administrator chose in Reserve Info" do
+    reserve = create(:reserve, leads_enabled: true)
+    administrator = create(:user, :confirmed)
+    create(:reserve_personnel, reserve: reserve, user: administrator, role: "Administrator")
+    sign_in(administrator)
+
+    visit report_part_5_manager_reserve_report_path(reserve, 2027)
+    expect(page).to have_css(".lead-card", count: 8)
+
+    click_link "Reserve info"
+    within(".reserve-info-menu") { click_link "Publications" }
+    expect(page).to have_checked_field("Datasets")
+    expect(page).to be_axe_clean.within(".reserve-info")
+    [ "Datasets", "Reports", "Software", "Everything else" ].each { |type| uncheck type }
+    click_button "Save Changes"
+
+    expect(page).to have_text("Saved the types to review.")
+    expect(page).to have_unchecked_field("Datasets")
+    expect(page).to have_checked_field("Articles and preprints")
+
+    click_link "Reports"
+    within(".report-menu") { click_link "Publications" }
+    expect(page).to have_link("To review (5)")
+    expect(page).to have_css(".lead-card", count: 5)
+    expect(page).to have_no_text("Types to review")
+  end
 end

@@ -44,6 +44,7 @@ class PublicationLeadDecision
       reserve_id: reserve.id,
       status: status,
       user: user,
+      exclude_kinds: PublicationLeads::KindGroups.excluded_kinds_at(reserve),
       **options,
     )
   end
