@@ -14,6 +14,9 @@ class AuthenticationFlow
   def visit_forgot_password_page
     visit_sign_in_page
     page.click_link("Forgot Password")
+    # The sign-in page also has an email field, so without this wait an address
+    # can be typed there just before Turbo swaps in the reset page.
+    page.assert_selector("form[action='/users/password']")
   end
 
   def reset_password_for(email)
