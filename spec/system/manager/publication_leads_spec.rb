@@ -49,6 +49,49 @@ RSpec.describe "Reviewing FAIR Station publication leads on Part 5", js: true do
     expect(page).to have_text("Confirmed by #{reviewer.full_name}")
   end
 
+  it "signs Part 5 off for UCOP on its own, for the year shown, and undoes it, staying at the strip" do
+    reserve = create(:reserve, leads_enabled: true)
+    administrator = create(:user, :confirmed)
+    create(:reserve_personnel, reserve: reserve, user: administrator, role: "Administrator")
+    sign_in(administrator)
+
+    visit report_part_5_manager_reserve_report_path(reserve, 2027)
+    expect(page).to have_css(".lead-card", count: 8)
+
+    within(".ucop-sign-off") { click_button "Mark Part 5 ready for UCOP" }
+    expect(page).to have_css(".ucop-sign-off-badge", text: "Ready for UCOP")
+    expect(page).to have_css(".lead-card", count: 8)
+    expect(sign_off_in_view?).to be(true)
+    expect(page).to be_axe_clean.within(".report")
+
+    within(".ucop-sign-off") do
+      click_button "2026-2027"
+      click_link "2025-2026"
+    end
+    expect(page).to have_css(".ucop-sign-off-badge", text: "Not ready yet")
+    expect(page).to have_current_path(report_part_5_manager_reserve_report_path(reserve, 2026))
+    expect(page).to have_css(".lead-card", count: 8)
+    expect(sign_off_in_view?).to be(true)
+
+    within(".ucop-sign-off") do
+      click_button "2025-2026"
+      click_link "2026-2027"
+    end
+    within(".ucop-sign-off") { click_button "Mark as not ready" }
+    expect(page).to have_css(".ucop-sign-off-badge", text: "Not ready yet")
+    expect(sign_off_in_view?).to be(true)
+    expect(AnnualReport.find_by!(reserve: reserve, fiscal_year_ending: 2027).part_5_approved).to be(false)
+  end
+
+  def sign_off_in_view?
+    page.evaluate_script(<<~JS)
+      (() => {
+        const { top } = document.querySelector(".ucop-sign-off").getBoundingClientRect()
+        return top >= 0 && top < window.innerHeight
+      })()
+    JS
+  end
+
   it "shows the leads read-only to personnel who can't review" do
     reserve = create(:reserve, leads_enabled: true)
     viewer = create(:user, :confirmed)

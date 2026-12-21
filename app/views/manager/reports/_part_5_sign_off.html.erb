@@ -1,0 +1,25 @@
+<%# Apart from the leads, and with its own button, so nobody takes it for a way to submit the decisions above (spec D2). %>
+<%# Signing off reloads the page; stay at the strip, at the bottom, rather than jumping to the top. %>
+<% turbo_refreshes_with method: :replace, scroll: :preserve %>
+<section class="ucop-sign-off" id="ucop_sign_off" aria-labelledby="ucop_sign_off_title">
+  <div class="ucop-sign-off-status">
+    <h2 id="ucop_sign_off_title"><%= t(".title") %></h2>
+    <div class="fiscal-year-select">
+      <%= render "manager/reports/fiscal_year_select", presenter: presenter, anchor: "ucop_sign_off" %>
+    </div>
+    <span class="ucop-sign-off-badge <%= "ucop-sign-off-badge--ready" if presenter.signed_off? %>">
+      <%= presenter.signed_off? ? t(".ready") : t(".not_ready") %>
+    </span>
+  </div>
+  <% if can_sign_off %>
+    <%= button_to presenter.signed_off? ? t(".mark_not_ready") : t(".mark_ready"),
+      manager_reserve_report_path(current_reserve, presenter.fiscal_year_ending),
+      method: :patch,
+      params: { annual_report: { presenter.annual_report_column => presenter.signed_off? ? "0" : "1" } },
+      class: class_names("lead-action", "lead-action--primary": !presenter.signed_off?),
+      form: { data: { turbo_action: "replace" } } %>
+  <% end %>
+  <p class="ucop-sign-off-help">
+    <%= can_sign_off ? t(".help") : t(".administrators_only") %>
+  </p>
+</section>

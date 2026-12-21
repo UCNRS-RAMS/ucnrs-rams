@@ -13,6 +13,7 @@
 
     <%= render partial: "layouts/fonts" %>
     <%= render partial: "layouts/matomo" %>
+    <%= yield :head %>
   </head>
 
   <body class="manager <%= body_class %>">
