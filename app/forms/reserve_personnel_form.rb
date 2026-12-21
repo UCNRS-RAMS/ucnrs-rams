@@ -9,6 +9,7 @@ class ReservePersonnelForm
 
   def initialize(reserve_personnel: nil, params: {})
     @reserve_personnel = reserve_personnel || ReservePersonnel.new
+    default_new_administrator_to_lead_reviewer
     assign(params)
   end
 
@@ -28,6 +29,12 @@ class ReservePersonnelForm
   end
 
   private
+
+  def default_new_administrator_to_lead_reviewer
+    return unless reserve_personnel.new_record? && reserve_personnel.role == "Administrator"
+
+    reserve_personnel.review_publication_leads = true
+  end
 
   def assign(params)
     params.each do |key, value|
