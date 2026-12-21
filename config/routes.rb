@@ -209,6 +209,7 @@ Rails.application.routes.draw do
         resources :permits, only: [:index, :edit, :update]
         resources :reserve_questions, only: [:index, :new, :create, :edit, :update]
         resources :staff_and_notifications
+        resource :publications, only: [:edit, :update]
         resources :reserve_addendums
       end
 

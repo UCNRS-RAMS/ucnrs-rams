@@ -7,18 +7,26 @@ module PublicationLeads
   # chose the reserve on page 5 join once mm/proposed-projects merges (D21).
   class EligibleProjects
     VISIT_STATUSES = %w[approved in_review].freeze
+    # Any RAMS page of a project, such as /projects/123 or
+    # /manager/reserves/27/projects/123/summary.
+    PROJECT_URL = %r{/projects/(\d+)}
 
     def self.visited(reserve)
       Project.where(id: Visit.where(reserve: reserve, status: VISIT_STATUSES).select(:project_id))
     end
 
+    # query: part of a title, a project number, or the URL of a RAMS project page.
     def self.search(reserve, query)
       projects = visited(reserve)
+      query = query.to_s.strip
       return projects if query.blank?
 
-      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
+      id_in_url = query[PROJECT_URL, 1]
+      return projects.where(id: id_in_url) if id_in_url
+
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query)}%"
       projects.where(Project.arel_table[:title].matches(pattern))
-        .or(projects.where(id: query.to_s.strip.delete_prefix("#").to_i))
+        .or(projects.where(id: query.delete_prefix("#").to_i))
     end
 
     def initialize(reserve:, lead:)
@@ -32,12 +40,6 @@ module PublicationLeads
         found = Project.where(id: lead.suggested_project_ids).index_by(&:id)
         lead.suggested_project_ids.filter_map { |id| found[id] }
       end
-    end
-
-    # Suggested projects RAMS doesn't have: shown, but can't be chosen.
-    def suggested_missing
-      found_ids = suggested.map(&:id)
-      lead.suggested_projects.reject { |project| found_ids.include?(project.rams_project_id) }
     end
 
     def include?(project_id)

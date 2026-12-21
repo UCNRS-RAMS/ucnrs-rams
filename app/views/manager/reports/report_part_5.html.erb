@@ -6,16 +6,19 @@
     </section>
     <section class="report">
       <header><%= t(".part_5_publications") %></header>
-      <div class="fiscal-year-select">
-        <%= render partial: 'fiscal_year_select', locals: { presenter: @presenter } %>
-      </div>
       <% if @presenter.leads_enabled? %>
-        <p class="publication-leads-intro"><%= t(".leads_intro", reserve: @presenter.reserve_name) %></p>
-        <%= turbo_frame_tag "publication_leads",
-          src: manager_reserve_publication_leads_path(current_reserve),
-          loading: :lazy,
-          class: "publication-leads" do %>
-          <p class="publication-leads-loading"><%= t(".loading_leads") %></p>
+        <div class="publication-leads-intro">
+          <p><%= t(".leads_intro", reserve: @presenter.reserve_name) %></p>
+          <p><%= t(".leads_intro_confirm") %></p>
+        </div>
+        <%# Permanent, so changing the fiscal year or signing off keeps the loaded leads. The id names the reserve, so switching reserves loads that reserve's leads. %>
+        <%= tag.div id: "publication_leads_reserve_#{current_reserve.id}", data: { turbo_permanent: true } do %>
+          <%= turbo_frame_tag "publication_leads",
+            src: manager_reserve_publication_leads_path(current_reserve),
+            loading: :lazy,
+            class: "publication-leads" do %>
+            <p class="publication-leads-loading"><%= t(".loading_leads") %></p>
+          <% end %>
         <% end %>
         <details class="zotero-access">
           <summary><%= t(".zotero_access") %></summary>
@@ -30,7 +33,11 @@
             <li><%= t(".step_5").html_safe %></li>
           </ul>
         </details>
+        <%= render "part_5_sign_off", presenter: @presenter, can_sign_off: can_sign_off? %>
       <% else %>
+        <div class="fiscal-year-select">
+          <%= render partial: 'fiscal_year_select', locals: { presenter: @presenter } %>
+        </div>
         <div class="direction">
           <p><%= t(".direction_1") %></p>
           <p><%= t(".direction_2") %></p>
@@ -50,23 +57,18 @@
             <li><%= t(".step_6").html_safe %></li>
           </ol>
         </div>
-      <% end %>
-      <%= form_with model: @presenter.form, url: manager_reserve_report_path, method: :patch do |form| %>
-        <div id="review">
-          <%= tag.div do %>
+        <%= form_with model: @presenter.form, url: manager_reserve_report_path, method: :patch do |form| %>
+          <div id="review">
             <%= tag.div t(".report_has_been_reviewed") %>
-            <% if @presenter.leads_enabled? %>
-              <%= tag.div t(".review_help"), class: "review-help" %>
+            <%= tag.div do %>
+              <%= form.label @presenter.annual_report_column do %>
+                <%= form.check_box @presenter.annual_report_column %>
+                <%= t("yes") %>
+              <% end %>
             <% end %>
-          <% end %>
-          <%= tag.div do %>
-            <%= form.label @presenter.annual_report_column do %>
-              <%= form.check_box @presenter.annual_report_column %>
-              <%= t("yes") %>
-            <% end %>
-          <% end %>
-        </div>
-        <%= form.button t("submit") %>
+          </div>
+          <%= form.button t("submit") %>
+        <% end %>
       <% end %>
     </section>
   </div>

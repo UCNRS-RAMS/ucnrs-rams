@@ -10,8 +10,8 @@ class PublicationLeadDecision
     @client = client
   end
 
-  def confirm(match_id:, project:, note:)
-    result = decide(match_id, "confirmed", project_id: project&.id, note: note)
+  def confirm(match_id:, project:)
+    result = decide(match_id, "confirmed", project_id: project&.id)
     log!("publication_lead_confirmed", result.lead, project: project)
     result
   end
@@ -39,7 +39,14 @@ class PublicationLeadDecision
   attr_reader :reserve, :user, :client
 
   def decide(match_id, status, **options)
-    client.decide(match_id: match_id, reserve_id: reserve.id, status: status, user: user, **options)
+    client.decide(
+      match_id: match_id,
+      reserve_id: reserve.id,
+      status: status,
+      user: user,
+      exclude_kinds: PublicationLeads::KindGroups.excluded_kinds_at(reserve),
+      **options,
+    )
   end
 
   def log!(action, lead, project: nil)

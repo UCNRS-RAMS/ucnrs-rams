@@ -25,7 +25,7 @@ class Manager::PublicationLeads::ConfirmationsController < Manager::PublicationL
       return render :new, formats: [ :html ], status: :unprocessable_entity
     end
 
-    result = decision.confirm(match_id: match_id, project: @form.project, note: @form.note)
+    result = decision.confirm(match_id: match_id, project: @form.project)
     @lead = lead_presenter(result.lead)
     @presenter = decision_presenter(result)
     flash.now[:notice] = I18n.t("manager.publication_leads.flash.confirmed")
@@ -36,7 +36,7 @@ class Manager::PublicationLeads::ConfirmationsController < Manager::PublicationL
   private
 
   def confirmation_params
-    params.fetch(:publication_lead_confirm_form, {}).permit(:project_choice, :other_project_id, :note)
+    params.fetch(:publication_lead_confirm_form, {}).permit(:project_choice, :other_project_id)
   end
 
   def render_modal_alert(message, status:)

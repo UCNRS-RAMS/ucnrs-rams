@@ -40,7 +40,7 @@ RSpec.describe ExternalApis::FairStation::Lead do
   end
 
   it "picks the evidence with the most points as the headline" do
-    lead = fixture_lead(9005)
+    lead = fixture_lead(9008)
 
     expect(lead.headline_evidence.signal).to eq("topic")
   end

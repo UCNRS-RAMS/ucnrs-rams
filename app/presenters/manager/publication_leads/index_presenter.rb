@@ -20,9 +20,7 @@ class Manager::PublicationLeads::IndexPresenter
   end
 
   def leads
-    @leads ||= lead_page.leads.map do |lead|
-      Manager::PublicationLeads::LeadPresenter.new(lead, rams_project_titles: rams_project_titles)
-    end
+    @leads ||= Manager::PublicationLeads::LeadPresenter.wrap(lead_page.leads)
   end
 
   def tabs
@@ -45,14 +43,4 @@ class Manager::PublicationLeads::IndexPresenter
   end
 
   Tab = Data.define(:status, :label, :current)
-
-  private
-
-  # Confirmed cards name the RAMS project, looked up for the whole page at once.
-  def rams_project_titles
-    @rams_project_titles ||= begin
-      ids = lead_page.leads.filter_map { |lead| lead.decision&.rams_project_id }
-      ids.any? ? Project.where(id: ids).pluck(:id, :title).to_h : {}
-    end
-  end
 end

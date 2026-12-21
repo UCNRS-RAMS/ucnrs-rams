@@ -169,7 +169,7 @@ module ExternalApis
             "status" => "confirmed",
             "deferral" => nil,
             "decision" => decision_json("confirmed", person, now,
-              rams_project_id: project_id, note: note, zotero_status: "queued")
+              rams_project_id: project_id, zotero_status: "queued")
           }
         when "dismissed"
           decided_by, decided_at =

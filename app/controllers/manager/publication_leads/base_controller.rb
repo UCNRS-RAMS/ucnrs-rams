@@ -20,6 +20,16 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
     @fair_station ||= ExternalApis::FairStation.client
   end
 
+  # Every request for leads leaves out the types this reserve doesn't review.
+  def lead_page(status:, **options)
+    fair_station.leads(
+      reserve_id: current_reserve.id,
+      status: status,
+      exclude_kinds: PublicationLeads::KindGroups.excluded_kinds_at(current_reserve),
+      **options,
+    )
+  end
+
   def match_id
     params[:publication_lead_match_id] || params[:match_id]
   end
@@ -44,8 +54,7 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
   # the reviewer sees the lead as it now stands.
   def render_refreshed_leads(message, status:)
     flash.now[:alert] = message
-    lead_page = fair_station.leads(reserve_id: current_reserve.id, status: current_tab)
-    @presenter = index_presenter(lead_page)
+    @presenter = index_presenter(lead_page(status: current_tab))
     render "manager/publication_leads/refresh", formats: [ :turbo_stream ], status: status
   rescue ExternalApis::FairStation::Unavailable
     render_unavailable_decision
@@ -76,12 +85,11 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
   # Tabs and the empty state after a decision. FAIR Station sends fresh counts
   # with each decision; if it ever doesn't, fetch them (spec §9.1).
   def decision_presenter(result)
-    counts = result.counts.presence ||
-      fair_station.leads(reserve_id: current_reserve.id, status: current_tab).counts
+    counts = result.counts.presence || lead_page(status: current_tab).counts
     index_presenter(ExternalApis::FairStation::LeadPage.new(leads: [], status: current_tab, counts: counts))
   end
 
   def lead_presenter(lead)
-    Manager::PublicationLeads::LeadPresenter.new(lead)
+    Manager::PublicationLeads::LeadPresenter.wrap([ lead ]).first
   end
 end

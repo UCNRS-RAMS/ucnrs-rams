@@ -4,42 +4,35 @@
 # signal gets a generic reason rather than an error.
 class Manager::PublicationLeads::EvidencePresenter
   SIGNALS = %w[station_name pi_orcid team_authors pi_name activity_title topic pi_institution].freeze
-  ORCID_URL = "https://orcid.org/"
   ROR_URL = "https://ror.org/"
 
-  Person = Data.define(:name, :orcid_url)
   Highlight = Data.define(:label, :fragment)
   Award = Data.define(:id, :funder)
 
   delegate :signal, :source, to: :evidence
 
-  def initialize(evidence, lead)
+  # projects: the lead's suggested projects, as LeadPresenter::LinkedProject.
+  def initialize(evidence, projects: [])
     @evidence = evidence
-    @lead = lead
+    @projects = projects
   end
 
-  def reason
-    return I18n.t("manager.publication_leads.signals.unknown") unless SIGNALS.include?(signal)
-
-    I18n.t(
-      "manager.publication_leads.signals.#{signal}",
-      station_name: details[:station_name],
-      name: details.dig(:person, :name),
-      names: people.map(&:name).to_sentence,
-    )
+  # The reason's key in en.yml, under manager.publication_leads.signals.
+  def reason_key
+    SIGNALS.include?(signal) ? signal : "unknown"
   end
 
-  def project_title
-    return if evidence.rams_project_id.nil?
+  def station_name
+    details[:station_name]
+  end
 
-    lead.suggested_projects.find { |project| project.rams_project_id == evidence.rams_project_id }&.title
+  def project
+    projects.find { |project| project.id == evidence.rams_project_id }
   end
 
   def people
     list = details[:people].presence || [ details[:person] ].compact
-    list.map do |person|
-      Person.new(name: person[:name], orcid_url: person[:orcid].present? ? "#{ORCID_URL}#{person[:orcid]}" : nil)
-    end
+    list.map { |person| Manager::PublicationLeads::Person.new(name: person[:name], orcid: person[:orcid]) }
   end
 
   # Raw FAIR Station fragments with <em> markup. Sanitize them in the view.
@@ -67,7 +60,7 @@ class Manager::PublicationLeads::EvidencePresenter
 
   private
 
-  attr_reader :evidence, :lead
+  attr_reader :evidence, :projects
 
   def details
     evidence.details

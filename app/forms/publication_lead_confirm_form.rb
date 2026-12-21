@@ -8,7 +8,7 @@ class PublicationLeadConfirmForm
   RESERVE_LEVEL = "reserve"
   OTHER_PROJECT = "other"
 
-  attr_accessor :project_choice, :other_project_id, :note
+  attr_accessor :project_choice, :other_project_id
   attr_reader :reserve, :lead
 
   validates :project_choice, presence: true

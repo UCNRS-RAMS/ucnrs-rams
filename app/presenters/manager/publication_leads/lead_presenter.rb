@@ -2,15 +2,24 @@
 
 # One FAIR Station lead as a card on Part 5 (spec §9.2, §9.3).
 class Manager::PublicationLeads::LeadPresenter
-  SHORT_AUTHOR_COUNT = 3
+  SHORT_LIST_COUNT = 3
   KINDS = %w[
     article preprint conference_paper book book_chapter dissertation dataset report software
   ].freeze
 
-  delegate :match_id, :status, :title, :doi, :venue, :published_year, :decision, :deferral,
-    :high_confidence?, :openalex_only?, :authors, :suggested_projects, to: :lead
+  LinkedProject = Data.define(:id, :title, :in_rams)
 
-  def initialize(lead, rams_project_titles: {})
+  delegate :match_id, :status, :title, :doi, :venue, :published_year, :decision, :deferral,
+    :high_confidence?, :openalex_only?, to: :lead
+
+  # Looks up the RAMS projects for all the leads at once, not once per card.
+  def self.wrap(leads)
+    ids = leads.flat_map { |lead| [ *lead.suggested_project_ids, lead.decision&.rams_project_id ] }.compact.uniq
+    titles = ids.any? ? Project.where(id: ids).pluck(:id, :title).to_h : {}
+    leads.map { |lead| new(lead, rams_project_titles: titles) }
+  end
+
+  def initialize(lead, rams_project_titles:)
     @lead = lead
     @rams_project_titles = rams_project_titles
   end
@@ -44,32 +53,42 @@ class Manager::PublicationLeads::LeadPresenter
     [ venue, published_year, kind_label ].compact_blank.join(" · ")
   end
 
-  def short_authors
-    names = authors.first(SHORT_AUTHOR_COUNT).map(&:name).join(", ")
-    return names if more_authors_count.zero?
-
-    I18n.t("manager.publication_leads.card.more_authors", names: names, count: more_authors_count)
+  def authors
+    @authors ||= lead.authors.map do |author|
+      Manager::PublicationLeads::Person.new(name: author.name, orcid: author.orcid)
+    end
   end
 
-  def more_authors?
-    more_authors_count.positive?
+  def first_authors
+    authors.first(SHORT_LIST_COUNT)
   end
 
-  def headline_reason
-    evidence = lead.headline_evidence
-    Manager::PublicationLeads::EvidencePresenter.new(evidence, lead).reason if evidence
+  def more_authors_count
+    authors.size - first_authors.size
+  end
+
+  def headline_evidence
+    present_evidence(lead.headline_evidence) if lead.headline_evidence
   end
 
   def evidence
-    lead.evidence_by_points.map { |item| Manager::PublicationLeads::EvidencePresenter.new(item, lead) }
+    lead.evidence_by_points.map { |item| present_evidence(item) }
   end
 
-  def project_line
-    first, *rest = suggested_projects
-    return I18n.t("manager.publication_leads.card.reserve_level") if first.nil?
-    return first.title if rest.empty?
+  # FAIR Station gets its projects from RAMS, so they should all exist. One
+  # that has since gone from RAMS is left out.
+  def projects
+    @projects ||= lead.suggested_projects
+      .select { |project| rams_project_titles.key?(project.rams_project_id) }
+      .map { |project| LinkedProject.new(id: project.rams_project_id, title: project.title, in_rams: true) }
+  end
 
-    I18n.t("manager.publication_leads.card.more_projects", title: first.title, count: rest.size)
+  def first_projects
+    projects.first(SHORT_LIST_COUNT)
+  end
+
+  def more_projects_count
+    projects.size - first_projects.size
   end
 
   def first_found_on
@@ -83,35 +102,30 @@ class Manager::PublicationLeads::LeadPresenter
       "manager.publication_leads.card.#{decision.status}_by",
       name: decision.decided_by&.name || I18n.t("manager.publication_leads.card.someone"),
       date: decision.decided_at ? I18n.l(decision.decided_at.to_date, format: :publication_lead) : "",
-      detail: decided_detail,
-    ).squish.delete_suffix(" ·")
+    ).squish
   end
 
-  def decision_note
-    decision&.note.presence
+  # The project a confirmed lead was linked to, or nil when it was confirmed
+  # for the reserve as a whole.
+  def confirmed_project
+    id = decision&.rams_project_id
+    LinkedProject.new(id: id, title: rams_project_titles.fetch(id, "##{id}"), in_rams: rams_project_titles.key?(id)) if id
+  end
+
+  def dismiss_reason
+    reason = decision&.dismiss_reason
+    I18n.t("manager.publication_leads.dismiss_reasons.#{reason}") if reason.present?
+  end
+
+  def dismiss_note
+    decision.note.presence if decision&.status == "dismissed"
   end
 
   private
 
   attr_reader :lead, :rams_project_titles
 
-  def more_authors_count
-    [ authors.size - SHORT_AUTHOR_COUNT, 0 ].max
-  end
-
-  def decided_detail
-    case decision.status
-    when "confirmed"
-      title = rams_project_titles[decision.rams_project_id] if decision.rams_project_id
-      if decision.rams_project_id.nil?
-        I18n.t("manager.publication_leads.card.reserve_level")
-      else
-        I18n.t("manager.publication_leads.card.project", title: title || "##{decision.rams_project_id}")
-      end
-    when "dismissed"
-      if decision.dismiss_reason.present?
-        I18n.t("manager.publication_leads.dismiss_reasons.#{decision.dismiss_reason}")
-      end
-    end
+  def present_evidence(item)
+    Manager::PublicationLeads::EvidencePresenter.new(item, projects: projects)
   end
 end

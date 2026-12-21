@@ -5,8 +5,7 @@ class Manager::PublicationLeadsController < Manager::PublicationLeads::BaseContr
 
   def index
     status = VISIBLE_STATUSES.include?(params[:status]) ? params[:status] : "pending"
-    lead_page = fair_station.leads(reserve_id: current_reserve.id, status: status, page: params[:page] || 1)
-    @presenter = index_presenter(lead_page)
+    @presenter = index_presenter(lead_page(status: status, page: params[:page] || 1))
   rescue ExternalApis::FairStation::Unavailable
     render :unavailable, status: :service_unavailable
   end

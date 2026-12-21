@@ -41,7 +41,7 @@
           "signal": "pi_orcid",
           "points": 30,
           "rams_project_id": 90001,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "person": {
               "name": "Wren Halloway",
@@ -53,7 +53,7 @@
           "signal": "topic",
           "points": 10,
           "rams_project_id": 90001,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "matched_on": [
               "activity_topic",
@@ -142,7 +142,7 @@
           "signal": "team_authors",
           "points": 15,
           "rams_project_id": 90003,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "people": [
               {
@@ -160,7 +160,7 @@
           "signal": "activity_title",
           "points": 10,
           "rams_project_id": 90002,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "matched_on": [
               "activity_title"
@@ -216,7 +216,7 @@
           "signal": "station_name",
           "points": 40,
           "rams_project_id": null,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "station_name": "Quail Ridge Reserve",
             "highlights": {
@@ -233,7 +233,7 @@
           "signal": "pi_name",
           "points": 10,
           "rams_project_id": 90001,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "person": {
               "name": "Wren Halloway",
@@ -271,43 +271,20 @@
           }
         ]
       },
-      "projects": [
-        {
-          "rams_project_id": 90004,
-          "title": "Occupancy modelling of elusive large mammals"
-        }
-      ],
+      "projects": [],
       "evidence": [
         {
-          "signal": "pi_institution",
-          "points": 5,
-          "rams_project_id": 90004,
-          "source": "dmp_works",
+          "signal": "station_name",
+          "points": 40,
+          "rams_project_id": null,
+          "source": "FAIR Station Matching",
           "details": {
-            "person": {
-              "name": "Priya Vantongeren",
-              "orcid": null
-            },
-            "institution": {
-              "name": "Example State University",
-              "ror": "https://ror.org/00example0"
-            }
-          }
-        },
-        {
-          "signal": "topic",
-          "points": 10,
-          "rams_project_id": 90004,
-          "source": "dmp_works",
-          "details": {
-            "matched_on": [
-              "project_keyword"
-            ],
+            "station_name": "Quail Ridge Reserve",
             "highlights": {
-              "title": [
-                "A Bayesian <em>occupancy model</em>"
-              ],
-              "abstract_text": []
+              "title": [],
+              "abstract_text": [
+                "camera traps along the ridge trail at <em>Quail Ridge Reserve</em>"
+              ]
             }
           }
         }
@@ -348,7 +325,7 @@
           "signal": "topic",
           "points": 10,
           "rams_project_id": 90002,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "matched_on": [
               "taxon",
@@ -442,10 +419,6 @@
         {
           "rams_project_id": 90003,
           "title": "Lone star tick surveillance on oak savanna trails"
-        },
-        {
-          "rams_project_id": 90004,
-          "title": "Occupancy modelling of elusive large mammals"
         }
       ],
       "evidence": [
@@ -453,7 +426,7 @@
           "signal": "pi_orcid",
           "points": 30,
           "rams_project_id": 90001,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "person": {
               "name": "Wren Halloway",
@@ -464,8 +437,8 @@
         {
           "signal": "pi_orcid",
           "points": 30,
-          "rams_project_id": 90004,
-          "source": "dmp_works",
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
           "details": {
             "person": {
               "name": "Priya Vantongeren",
@@ -477,7 +450,7 @@
           "signal": "team_authors",
           "points": 15,
           "rams_project_id": 90003,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "people": [
               {
@@ -495,7 +468,7 @@
           "signal": "topic",
           "points": 10,
           "rams_project_id": 90001,
-          "source": "dmp_works",
+          "source": "FAIR Station Matching",
           "details": {
             "matched_on": [
               "taxon",
@@ -540,27 +513,42 @@
       },
       "projects": [
         {
-          "rams_project_id": 90004,
-          "title": "Occupancy modelling of elusive large mammals"
+          "rams_project_id": 90003,
+          "title": "Lone star tick surveillance on oak savanna trails"
         }
       ],
       "evidence": [
         {
-          "signal": "team_authors",
-          "points": 15,
-          "rams_project_id": 90004,
-          "source": "dmp_works",
+          "signal": "pi_institution",
+          "points": 5,
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
           "details": {
-            "people": [
-              {
-                "name": "Ezra Moonbeam",
-                "orcid": null
-              },
-              {
-                "name": "Priya Vantongeren",
-                "orcid": null
-              }
-            ]
+            "person": {
+              "name": "Ezra Moonbeam",
+              "orcid": null
+            },
+            "institution": {
+              "name": "Example State University",
+              "ror": "https://ror.org/00example0"
+            }
+          }
+        },
+        {
+          "signal": "topic",
+          "points": 10,
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
+          "details": {
+            "matched_on": [
+              "project_keyword"
+            ],
+            "highlights": {
+              "title": [
+                "joint modelling of <em>tick burden</em> and cryptid detection"
+              ],
+              "abstract_text": []
+            }
           }
         }
       ],

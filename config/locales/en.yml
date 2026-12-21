@@ -109,13 +109,16 @@ en:
       publication_lead_confirm_form:
         project_choice: Project
         other_project_id: Project
-        note: Note
     errors:
       messages:
         must_be_after: must be after %{attribute}
         must_select_at_least_one: must select at least one
         blank: required
       models:
+        publication_lead_settings_form:
+          attributes:
+            base:
+              no_kind_groups: Choose at least one type.
         publication_lead_confirm_form:
           attributes:
             project_choice:
@@ -1627,44 +1630,52 @@ en:
         report: Report
         software: Software
         other: Other
+      kind_groups:
+        articles: Articles and preprints
+        books: Books and chapters
+        theses: Theses and dissertations
+        datasets: Datasets
+        reports: Reports
+        software: Software
+        other: Everything else
       dismiss_reasons:
         not_this_reserve: Not at this reserve
         duplicate: Duplicate
         not_research_output: Not research output
         other: Other
       signals:
-        station_name: "%{station_name} is named in this work"
-        pi_orcid: Written by your project PI, %{name} (matched by ORCID)
-        team_authors: "Two or more authors are on your project team: %{names}"
-        pi_name: An author's name matches your project PI, %{name}
-        activity_title: Title or abstract matches your project's title
-        topic: Title or abstract matches your project's topics, taxa or keywords
-        pi_institution: An author's name and institution match your project PI
-        unknown: Matched by FAIR Station
+        station_name_html: "%{station_name} is named in this work"
+        pi_orcid_html: Written by your project PI, %{name} (matched by ORCID)
+        team_authors_html: "Two or more authors are on your project team: %{names}"
+        pi_name_html: An author's name matches your project PI, %{name}
+        activity_title_html: Title or abstract matches your project's title
+        topic_html: Title or abstract matches your project's topics, taxa or keywords
+        pi_institution_html: An author's name and institution match your project PI
+        unknown_html: Matched by FAIR Station
       evidence:
         in_title: In title
         in_abstract: In abstract
-        project: "Project: %{title}"
         award: "Award: %{id} (%{funder})"
         source: "Source: %{source}"
-        orcid: ORCID
         ror: ROR
       card:
         doi: "doi: %{doi}"
         view_openalex: View OpenAlex record
         opens_in_new_tab: (opens in a new tab)
-        more_authors:
-          one: "%{names} +%{count} more"
-          other: "%{names} +%{count} more"
+        orcid: ORCID
+        orcid_record: record for %{name} (opens in a new tab)
+        more: "+%{count} more"
         reserve_level: Reserve-level match
-        more_projects: "%{title} (+%{count})"
-        project: "Project: %{title}"
-        project_line: "Project: %{project}"
-        first_found: First found %{date}
+        project: "Project:"
+        possible_projects:
+          one: "Possible RAMS project:"
+          other: "Possible RAMS projects:"
+        no_project_record: Matched to the reserve, but not to a project record
+        first_found: First found by FAIR Station on %{date}
         show_evidence: Show evidence
         all_authors: "All authors:"
-        confirmed_by: Confirmed by %{name} on %{date} · %{detail}
-        dismissed_by: Dismissed by %{name} on %{date} · %{detail}
+        confirmed_by: Confirmed by %{name} on %{date}
+        dismissed_by: Dismissed by %{name} on %{date}
         someone: someone
         confirm: Confirm
         dismiss: Dismiss
@@ -1689,22 +1700,23 @@ en:
       confirmation:
         title: Confirm this output came from research at %{reserve}
         accessible_description: Choose the project this publication came from, then confirm.
-        link_to_project: Link to project
-        reserve_level: No project (reserve-level)
-        suggested: Suggested by FAIR Station
-        not_in_rams: (not in RAMS)
-        other_projects: Other projects at this reserve
+        link_to_project: Link to a RAMS project
+        suggested: Link to a RAMS project suggested by FAIR Station
+        view_project: View project
+        view_project_label: "View project #%{id} %{title} (opens in a new tab)"
+        other_projects: Link to another RAMS project at this reserve
+        no_project: Don't link to a RAMS project
+        reserve_level: The work came from %{reserve}, but isn't tied to a project in RAMS.
         other_project: Another project
-        search_projects: Search projects by title or number
-        note: Note (optional)
-        warning: This can't be undone. FAIR Station will add it to the reserve's Zotero library.
+        search_projects: Search by project title, number or URL
+        what_happens_next: Once confirmed, FAIR Station will add it to the reserve's Zotero library.
         confirm: Confirm
         no_results: No matching projects
       flash:
         confirmed: Confirmed. FAIR Station will add it to Zotero.
         dismissed: Dismissed.
         reason_saved: Thanks. Reason saved.
-        restored: Restored. It will show in To review if it's still among the top 30 leads.
+        restored: Restored. It will show in To review if it's still among the top 30 leads of the types you review.
         already_decided: Already decided by %{name}.
         not_found: That lead isn't in FAIR Station any more.
         unavailable: Couldn't reach FAIR Station. Your decision wasn't saved. Try again.
@@ -2480,6 +2492,16 @@ en:
         affiliations: Affiliations
         project_abstract: Project Abstract
         none: None
+      part_5_sign_off:
+        title: UCOP sign-off
+        not_ready: Not ready yet
+        ready: Ready for UCOP
+        mark_ready: Mark Part 5 ready for UCOP
+        mark_not_ready: Mark as not ready
+        help: >-
+          Mark Part 5 ready once you've reviewed the publications above. Each one
+          saves as soon as you confirm or dismiss it.
+        administrators_only: An Administrator at the reserve marks Part 5 ready for UCOP.
       report_part_5:
         direction_1: >-
           Publications are now handled through Zotero. UCOP will retrieve
@@ -2512,12 +2534,11 @@ en:
           Do not wait until September to update your Zotero library - better to
           do it throughout the year!
         leads_intro: >-
-          FAIR Station found these outputs that may come from research at
-          %{reserve}. Confirm the ones that do; they'll be added to your Zotero
-          library.
+          FAIR Station searches different research sources for works that may be
+          based on field work at %{reserve}.
+        leads_intro_confirm: Confirm the ones that are; they'll be added to your Zotero library.
         loading_leads: Loading publication leads…
         zotero_access: Know of a publication that isn't here? How to access Zotero
-        review_help: Tick once you've reviewed the publication leads available for this year's report.
       report_part_6:
         part_6_narrative: Part 6. Narrative
         report_has_been_reviewed: This page of the report has been reviewed and is ready for UCOP.
@@ -2601,7 +2622,19 @@ en:
         permits: Permits
         reserve_questions: Reserve Questions
         staff_and_notifications: Staff & Notifications
+        publications: Publications
         reserve_addendums: More Information
+      publications:
+        edit:
+          title: Publications
+          types: Types to review
+          help: >-
+            FAIR Station suggests these types on Part 5 of the annual report, for everyone at the reserve.
+            Anything already confirmed or dismissed isn't affected.
+          save_changes: Save Changes
+          administrators_only: An Administrator at the reserve can change these.
+        update:
+          saved: Saved the types to review.
       reserve_tags:
         create:
           reserve_tags_updated: Reserve Tags Updated

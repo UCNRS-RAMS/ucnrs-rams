@@ -36,7 +36,7 @@ Until FAIR Station's API exists, RAMS uses a fake client. It serves `spec/fixtur
 - Any RAMS API endpoint for FAIR Station. RAMS only calls FAIR Station, including for the email (§10).
 - Writing to Zotero from RAMS (FAIR Station does this).
 - Managers adding outputs in RAMS (they keep using Zotero; Part 5 shows how to reach it).
-- Undoing a confirm.
+- Undoing a confirm from RAMS.
 - Merging duplicate leads.
 - Notifying anyone when a lead is deferred (D15).
 - A screen for turning leads on for a reserve (D19).
@@ -48,23 +48,23 @@ Until FAIR Station's API exists, RAMS uses a fake client. It serves `spec/fixtur
 | # | Decision |
 |---|---|
 | D1 | The leads interface **replaces the Part 5 directions**. The Zotero URL, login and password move into a **collapsible "How to access Zotero" section** below the leads, closed by default, so managers can still add outputs FAIR Station missed (§9.1). The `zotero_*` columns on `reserves` **stay**: they're still edited on Reserve Info → Reserve details (`reserve_details_controller.rb`). (The Flex Zotero report doesn't read them; `ZoteroPublicationPresenter` hard-codes group ids.) Reserves without `leads_enabled` keep the current Part 5 page. |
-| D2 | The Part 5 **approval box** (`annual_reports.part_5_approved`, Administrator only, D18) stays, below the leads. |
-| D3 | Leads are **not tied to a report year**. Part 5 shows the reserve's current leads whichever fiscal year is open. Approving Part 5 for a year means the Administrator has worked through the leads available when they signed off. It doesn't require To review to be empty. |
-| D4 | **`reserve_personnel.review_publication_leads`** is set in Reserve Info → Staff and Notifications, as a checkbox below Role title in both the new and edit forms, shown only when the reserve has `leads_enabled`. (The staff form has no Role field: everyone added through it gets the database default, Administrator.) It's on for Administrators: existing ones through a backfill, new ones when `ReservePersonnelForm` creates them as Administrators. Changing someone's role later doesn't change the flag; whoever edits staff ticks or unticks it in the same form. Other personnel see leads read-only, apart from deferring (D15) and output kinds (D14). Super admins can act on any reserve. |
-| D5 | **A confirm is final.** Dismissed and deferred leads can be sent back to To review. |
+| D2 | Approving Part 5 (`annual_reports.part_5_approved`, Administrator only, D18) stays, but as a **UCOP sign-off strip at the bottom of the page** with its own heading and button, not a tick box and Submit (21 Dec 2026). Submit looked like it submitted every decision on the page, when each one saves as soon as it's made. Reserves without leads, and the other report parts, keep the tick box and Submit. |
+| D3 | Leads are **not tied to a report year**. Part 5 shows the reserve's current leads whichever fiscal year is open. Approving Part 5 for a year means the Administrator has worked through the leads available when they signed off. It doesn't require To review to be empty. Because of this, the fiscal year picker sits in the sign-off strip (§9.1). |
+| D4 | **`reserve_personnel.review_publication_leads`** is set in Reserve Info → Staff and Notifications, as a checkbox below Role title in both the new and edit forms, shown only when the reserve has `leads_enabled`. (The staff form has no Role field: everyone added through it gets the database default, Administrator.) It's on for Administrators: existing ones through a backfill, new ones when `ReservePersonnelForm` creates them as Administrators. Changing someone's role later doesn't change the flag; whoever edits staff ticks or unticks it in the same form. Other personnel see leads read-only, apart from deferring (D15). Super admins can act on any reserve. |
+| D5 | **A confirm can't be undone from RAMS.** It can still be corrected outside this screen, so the confirm window doesn't warn that it's permanent; it says what happens next (§9.4). Dismissed and deferred leads can be sent back to To review. |
 | D6 | On confirm, the reviewer can link the lead to: a project FAIR Station suggested; any project with at least one visit at the reserve; any project that chose this reserve on page 5 of project creation; or **No project (reserve-level)**. The page 5 choice comes from **`mm/proposed-projects`** (`ProjectReserveInterest`, `Project#reserve_interests`), which hasn't merged yet, so that group is added after it merges (D21). |
 | D7 | Dismissing takes one click, with an **optional** reason (`not_this_reserve`, `duplicate`, `not_research_output`, `other`) and a note. The reason can only be picked right after dismissing (§9.5), not later from the Dismissed tab. |
 | D8 | **RAMS shows exactly what FAIR Station returns.** FAIR Station applies the cap of **30 pending per reserve**, the minimum score, and the Zotero exclusion. To review is always the **current** top 30: a lead nobody acts on can drop out when stronger ones arrive. A lead someone wants to keep should be deferred (D15). |
 | D9 | Duplicate leads for works without a DOI are accepted in the pilot; managers dismiss them as `duplicate`. |
 | D10 | **FAIR Station owns all lead and decision data.** RAMS reads leads and writes decisions through FAIR Station's API, and doesn't cache or copy them. |
 | D11 | RAMS stores only: `reserves.leads_enabled` and `reserves.publication_lead_excluded_kinds` (D14); `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`; and `Log` rows for decisions. FAIR Station keeps track of which leads have been emailed (`notified_at`, §5.5). |
-| D12 | If FAIR Station is down or slow, Part 5 shows "Couldn't load publication leads. Try again later." The approval box and the Zotero section still work. |
+| D12 | If FAIR Station is down or slow, Part 5 shows "Couldn't load publication leads. Try again later." The sign-off strip and the Zotero section still work. |
 | D13 | **The new-leads email is in v1.** It follows the existing pattern (a `ManagerMailer` email and a `receive_*_email` flag). A RAMS rake task, run **monthly** by the scheduler on the production server, asks FAIR Station for leads nobody has been emailed about, emails each reserve's opted-in staff, then tells FAIR Station they were emailed (§5.5, §5.6, §10). |
-| D14 | **Each reserve chooses which kinds of output it sees** (articles, books, theses, datasets…). The setting is stored in RAMS on `reserves`, so it applies to everyone at the reserve and persists between visits. RAMS sends it with every leads request, and **FAIR Station filters before the cap**, so the 30 are all kinds the reserve wants. **Anyone who can see the leads page can change it.** All kinds are shown by default. |
+| D14 | **Each reserve chooses which kinds of output it sees** (articles, books, theses, datasets…). The setting is stored in RAMS on `reserves`, so it applies to everyone at the reserve and persists between visits. RAMS sends it with every leads request, and **FAIR Station filters before the cap**, so the 30 are all kinds the reserve wants. It's set in **Reserve Info → Publications**, not on Part 5 (21 Dec 2026), and like the rest of Reserve Info, **only Administrators at the reserve and super admins can change it**. All kinds are shown by default. |
 | D15 | **Defer.** Any reserve personnel can move a pending lead to **Deferred** with an optional note (e.g. "Not sure. Pat, can you check?"). This lets a manager who isn't comfortable deciding hand a lead to a colleague who is. Deferred leads: stay until someone decides, whatever their score; **don't count toward the 30**; show who deferred them, when, and the note. Only people with `review_publication_leads` can confirm or dismiss. Anyone who can defer can also send a deferred lead back to To review. Editing a deferral note replaces it, and the card then shows the editor as "Deferred by". **Nobody is notified** when a lead is deferred; colleagues see the note on the Deferred tab. |
 | D16 | Confidence badges read **Strong match** (`confidence: "high"`) and **Possible match** (`"review"`). The spec's earlier "Needs review" clashed with the To review tab. |
-| D17 | Notes entered when confirming or dismissing **show on the Confirmed and Dismissed cards** (§9.2). |
-| D18 | **Part 5 approval stays Administrators only**, as today: `ReportsController` runs `is_administrator!` on `update` with no super-admin bypass. Super admins can review leads but can't tick Part 5 approved. |
+| D17 | **Only dismissing takes a note, not confirming** (21 Dec 2026). A dismissal needs explaining to colleagues; a confirmation doesn't. The note shows on the Dismissed card (§9.2). |
+| D18 | **Part 5 approval stays Administrators only**, as today: `ReportsController` runs `is_administrator!` on `update` with no super-admin bypass. Super admins can review leads but can't sign Part 5 off, so they don't see its button. |
 | D19 | **Rollout.** Demos run locally with the fake client, and fake data never appears on a shared server. RAMS production keeps `leads_enabled` off until FAIR Station has a production environment; then a developer turns it on for chosen reserves by console or SQL. There's no screen for it. |
 | D20 | **The FAIR Station developer writes `FairStation::HttpClient`** (§7) once their API is up. Until then RAMS ships with only the fake client, and shared servers show the error state. |
 | D21 | **Build without `mm/proposed-projects`.** The RAMS branch starts from main. The page 5 project group (D6) is added in a follow-up commit once that branch merges. Both branches change the Staff and Notifications files, so whichever merges second resolves a small conflict. |
@@ -114,7 +114,7 @@ Auth: `Authorization: Bearer <token>`. RAMS reads the token from `FAIR_STATION_A
 
 - `status=pending` returns FAIR Station's top 30 (D8), ordered by score desc.
 - `deferred` returns every deferred lead, **not capped**, ordered by `deferred_at` desc and paged. These leads are never in the pending list.
-- `confirmed` and `dismissed` return **only decisions made through RAMS** (those with `decided_by`), ordered by `decided_at` desc and paged.
+- `confirmed` and `dismissed` return **only decisions made through RAMS** (those with `decided_by`), ordered by `decided_at` desc and paged. **They don't expire:** FAIR Station keeps returning them, and finding a dismissed output again doesn't put it back in the pending list. Only a restore does (§5.3).
 - **All three statuses exclude candidates with `zotero_seed` evidence.** A trusted Zotero import auto-confirms its items with no reviewer: Quail Ridge alone has ~140. Without this rule they would fill the Confirmed tab.
 - **`exclude_kinds[]`** (optional, repeatable) holds FAIR Station `Output::KINDS` values to leave out. It applies to **pending** (before the minimum score and the cap: a reserve that excludes articles still gets up to 30 leads of the kinds it wants) and to **deferred**. Confirmed and dismissed are never filtered, because decisions already made stay visible. Unknown values are ignored.
 - `meta.counts` uses the same rules (`counts.pending` reflects `exclude_kinds`). `counts.pending` is the number **after** the cap and minimum score, so at most 30. It's what the tab label shows.
@@ -140,12 +140,12 @@ Auth: `Authorization: Bearer <token>`. RAMS reads the token from `FAIR_STATION_A
       "url": "https://…" | null,      // https://doi.org/<doi>, or the OpenAlex record (https://openalex.org/W…) when there's no DOI
       "authors": [ { "name": "…", "orcid": "…" | null } ]   // may be empty; when evidence rows disagree, from the newest retrieved_at
     },
-    "projects": [ { "rams_project_id": 123, "title": "…" } ],   // suggested; may be empty or several
+    "projects": [ { "rams_project_id": 123, "title": "…" } ],   // suggested; may be several, or empty when only the reserve matched
     "evidence": [ {
       "signal": "pi_orcid",           // §5.4
       "points": 30,                   // weight; highest = headline reason
       "rams_project_id": 123 | null,
-      "source": "dmp_works" | "openalex",
+      "source": "FAIR Station Matching" | "openalex",   // shown to people as sent; "FAIR Station Matching" = found through DMP Works
       "details": { … }                // shape depends on signal, §5.4
     } ],
     "deferral": null | {              // set while status is "deferred"
@@ -157,7 +157,7 @@ Auth: `Authorization: Bearer <token>`. RAMS reads the token from `FAIR_STATION_A
       "status": "confirmed" | "dismissed",
       "rams_project_id": 123 | null,  // null = reserve-level
       "dismiss_reason": "duplicate" | null,
-      "note": "…" | null,
+      "note": "…" | null,             // dismissed only; null when confirmed (D17)
       "decided_by": { "rams_user_id": 12, "name": "…" },
       "decided_at": "ISO8601",
       "zotero_status": "queued" | "added" | "failed" | null   // optional; confirmed only. RAMS doesn't display it in v1
@@ -198,7 +198,7 @@ Request:
 
 | `status` sent | Allowed from | Meaning |
 |---|---|---|
-| `confirmed` | pending | Confirm. Final. |
+| `confirmed` | pending | Confirm. Final. RAMS never sends a `note` with it (D17). |
 | `dismissed` | pending | Dismiss. |
 | `dismissed` | dismissed | Add or change the reason and note on an existing dismissal (the inline reason picker, §9.5). |
 | `deferred` | pending | Defer (any reserve personnel). `note` holds the deferral note. |
@@ -278,7 +278,7 @@ Backfill (in the migration): `UPDATE reserve_personnel SET review_publication_le
 
 **Nothing else.** No lead table, no cache of lead data, no decision copies.
 
-The first migration (`20261218205555_add_publication_leads_to_reserves_and_personnel.rb`, part of the demo slice in §14.1) adds only `reserves.leads_enabled` and `reserve_personnel.review_publication_leads`, with the Administrator backfill for the review flag. `publication_lead_excluded_kinds` and `receive_publication_leads_email` come in their own migrations with the output kinds and email steps.
+The first migration (`20261218205555_add_publication_leads_to_reserves_and_personnel.rb`, part of the demo slice in §14.1) adds only `reserves.leads_enabled` and `reserve_personnel.review_publication_leads`, with the Administrator backfill for the review flag. `publication_lead_excluded_kinds` has its own migration (`20261221173059_add_publication_lead_excluded_kinds_to_reserves.rb`), and `receive_publication_leads_email` will come in its own with the email step.
 
 ## 7. FAIR Station client in RAMS
 
@@ -326,8 +326,8 @@ Helpers in `Manager::ApplicationController`:
 | Who | See leads | Change output kinds (§9.6) | Defer / send back to To review | Confirm / dismiss | Part 5 approval |
 |---|---|---|---|---|---|
 | Super admin | ✓ | ✓ | ✓ | ✓ | ✗ unless an Administrator at the reserve (D18) |
-| Personnel with `review_publication_leads` | ✓ | ✓ | ✓ | ✓ | Administrators only (as today) |
-| Other personnel | ✓ | ✓ | ✓ | ✗ | Administrators only |
+| Personnel with `review_publication_leads` | ✓ | Administrators only | ✓ | ✓ | Administrators only (as today) |
+| Other personnel | ✓ | Administrators only | ✓ | ✗ | Administrators only |
 | Not personnel at this reserve | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 RAMS sends `decided_by` from `current_user`; FAIR Station trusts RAMS for who decided.
@@ -337,30 +337,40 @@ RAMS sends `decided_by` from `current_user`; FAIR Station trusts RAMS for who de
 Built with existing RAMS pieces: ERB with presenters, Stimulus controllers in TypeScript, Turbo Frames, and custom SCSS (`pill`, `tab_bar`, `toggle_controller`, modal partials, `stimulus-autocomplete`).
 
 ### 9.1 Part 5 page
-The URL is `/manager/reserves/:reserve_id/reports/:id/report_part_5`, where `:id` is the fiscal year ending. No `annual_reports` row is needed to view it (`first_or_initialize`); one is saved only when someone presses Save on the approval box. When `leads_enabled` is on:
+The URL is `/manager/reserves/:reserve_id/reports/:id/report_part_5`, where `:id` is the fiscal year ending. No `annual_reports` row is needed to view it (`first_or_initialize`); one is saved only when someone signs off. When `leads_enabled` is on:
 
 ```
 Part 5 · Publications
-"FAIR Station found these outputs that may come from research at <Reserve>.
- Confirm the ones that do; they'll be added to your Zotero library."
+"FAIR Station searches different research sources for works that may be based on
+ field work at <Reserve>.
+
+ Confirm the ones that are; they'll be added to your Zotero library."
 ┌ turbo-frame id="publication_leads" src=reserve-scoped index (lazy) ┐
-│ Showing: Articles, Books, Theses, Datasets… · Change      (§9.6)   │
 │ [ To review (8) ] [ Deferred (n) ] [ Confirmed (n) ] [ Dismissed (n) ] │
 │ lead cards …                                                       │
 └────────────────────────────────────────────────────────────────────┘
 ▸ Know of a publication that isn't here? How to access Zotero      (collapsed, D1)
-Report has been reviewed: [ ] Yes   [Save]     "Tick once you've reviewed the publication leads available for this year's report."
+┌────────────────────────────────────────────────────────────────────┐
+│ UCOP sign-off  Fiscal Year: [2026-2027 ▾]  (Not ready yet)         │
+│                                      [Mark Part 5 ready for UCOP]  │
+│ Mark Part 5 ready once you've reviewed the publications above.     │
+│ Each one saves as soon as you confirm or dismiss it.               │
+└────────────────────────────────────────────────────────────────────┘
 ```
 
-- The current `form_with` wraps the Zotero directions. **Restructure it so the form wraps only the approval checkbox and Save**, and the leads frame sits outside it.
+- **UCOP sign-off strip (D2, `_part_5_sign_off.html.erb`):** its own area at the bottom of the page, holding everything that belongs to one report year.
+  - One button does one thing: "Mark Part 5 ready for UCOP". Once it's ready, the badge turns green ("Ready for UCOP") and the button becomes "Mark as not ready". It saves through the existing `ReportsController#update`.
+  - People who can't sign off (D18) see the status without a button, and "An Administrator at the reserve marks Part 5 ready for UCOP."
+  - **Fiscal year picker (D3):** in the strip, since the year only matters for the sign-off. Reserves without leads keep it at the top of the page, as before.
+  - Changing the year or signing off reloads Part 5 for that year, so the report menu follows along. The leads stay loaded (`data-turbo-permanent`, with an id per reserve), and the page stays at the strip instead of jumping to the top.
 - **Zotero section (D1):** a collapsed section (`<details>`, or `toggle_controller`) below the leads frame. Open, it shows the existing access line (step 1: library URL, username and password from the reserve's `zotero_*` columns) and the existing tip about the Zotero browser connector (step 5), reusing their `en.yml` text. The old search tips (steps 2–4 and 6) are dropped, since FAIR Station does that searching now. It sits outside the frame, so it works when FAIR Station is down.
-- The leads frame loads **lazily** (`loading: :lazy`), so a slow FAIR Station never delays the rest of Part 5 or the approval box.
+- The leads frame loads **lazily** (`loading: :lazy`), so a slow FAIR Station never delays the rest of Part 5 or the sign-off.
 - **Error state (D12):** on `Unavailable`, the frame shows "Couldn't load publication leads. Try again later." with a Retry link.
 - **The tabs sit inside the frame**, because their counts come from `meta.counts` in the same API response. Putting them outside would mean a synchronous FAIR Station call on page load.
   - Tabs switch with `?status=` inside the frame.
   - Confirm, dismiss and restore Turbo Streams replace the tab bar (`publication_leads_tabs`) as well as the card, so the counts stay correct. The counts come back in the decision response (§5.3). If not, refetch.
 - **To review ignores paging** (FAIR Station never returns more than 30). Deferred, Confirmed and Dismissed are paged by FAIR Station (`meta.page`/`total_pages`), with simple Prev/Next links.
-- Confirmed tab: load the RAMS project titles for the whole page in one query (`Project.where(id: ids).pluck(:id, :title)`), not once per card.
+- Load the RAMS projects for the whole page in one query (`LeadPresenter.wrap`), not once per card.
 - **Empty states:**
   - To review: "No leads to review. FAIR Station will add new ones as it finds them."
   - Confirmed: "Nothing confirmed yet."
@@ -374,28 +384,32 @@ Report has been reviewed: [ ] Yes   [Save]     "Tick once you've reviewed the pu
 Title (links to doi.org, new tab)                    [Strong match] or [Possible match]
 doi: 10.5555/…                         (or a "View OpenAlex record" link when there's no DOI)
 Venue · 2025 · Article                 (omit missing parts; "Other" for unknown kind)
-W. Halloway, D. Okafor-Reyes, P. Vantongeren +9 more        (first 3; omit if empty)
-★ Written by your project PI, Wren Halloway (matched by ORCID)        ← headline reason
-Project: Tick-borne allergy dynamics… (+2)   ·   First found 10 Nov 2026
+W. Halloway (ORCID), D. Okafor-Reyes, P. Vantongeren (ORCID) +9 more   (first 3; omit if empty)
+Written by your project PI, Wren Halloway (matched by ORCID)          ← headline reason
+Possible RAMS projects: Tick-borne allergy…; Lone star tick…
 [Show evidence ▾]                       [Decide later]  [Dismiss]  [Confirm]
                                         (everyone)      (reviewers only)
 ```
 
 - With no DOI, the title isn't a link. The OpenAlex record isn't the publisher's page, so it gets its own small "View OpenAlex record" link.
-- Project line: the first suggested project's title, "+N" for the rest, or "Reserve-level match" when there are none.
+- People: wherever a person is listed (the author line and the evidence), "(ORCID)" follows the name and links to their ORCID record (new tab) when FAIR Station sends an ORCID. The link says "ORCID" rather than being the name itself, so people get to know ORCID. A name without one has no link. The headline reason only repeats the names. When a match is by name only, the evidence has no ORCID, but the author line may, so the reviewer can check whether it's the same person.
+- Project line: "Possible RAMS projects:", since nobody has confirmed them yet, then the first 3 suggested projects, then "+N more". Each links to its RAMS project page in a new tab. Project links on the other report parts open in the same tab; this one is different on purpose, so reviewers keep their place in the list. RAMS looks up the whole page's projects in one query.
+- **Reserve matched, project not:** when a lead has no suggested projects (the reserve is named in the work, but nothing ties it to a project record), the project line says "Matched to the reserve, but not to a project record". The confirm window starts at "Don't link to a RAMS project", and the reviewer can search for the right project.
+- FAIR Station gets its projects from RAMS, so every suggestion should exist there. If one has since gone from RAMS, the card and the confirm window leave it out.
 - Badge (D16): "Strong match" for `confidence: "high"`, "Possible match" for `"review"`.
 - No abstract and no numeric score.
 - Long titles wrap. The fixture has a ~300-character title with 12 authors to test this.
 - Deferred tab: "Deferred by NAME on DATE" (whoever last deferred it or edited the note, D15), the note in a quote block, then [Edit note] and [Back to review] for everyone and [Dismiss] [Confirm] for reviewers.
-- Confirmed tab: "Confirmed by NAME on DATE · Project: X / Reserve-level", then the confirm note in a quote block if there is one (D17). Project titles come from RAMS by `rams_project_id`.
+- Confirmed tab: "Confirmed by NAME on DATE · Project: X / Reserve-level". There is no note (D17). The project title comes from RAMS by `rams_project_id` and links to the project page.
 - Dismissed tab: "Dismissed by NAME on DATE · Reason", then the note in a quote block if there is one (D17), plus **Restore** for reviewers. The reason can't be changed here (D7).
 
 ### 9.3 Expanded evidence
 `toggle_controller` shows every evidence item, sorted by points desc. Each item has:
 - its reason text (§5.4);
-- the linked project title;
-- signal-specific detail: people with ORCID links, sanitized highlight fragments labelled "In title" / "In abstract", or the institution with its ROR link;
-- the source, in small text.
+- the project title, linked to its RAMS project page as on the collapsed card;
+- signal-specific detail: people with "(ORCID)" links (§9.2), sanitized highlight fragments labelled "In title" / "In abstract", or the institution with its ROR link;
+- the source, in small text, exactly as FAIR Station sends it. Matches found through DMP Works are sent as "FAIR Station Matching" (§5.1). To change a name later, FAIR Station only has to send different text; RAMS doesn't need to change.
+- After all the reasons, "First found by FAIR Station on 10 Nov 2026". It isn't on the collapsed card, where it read as if the project had just been found.
 
 The full author list also appears here when there are more than 3.
 
@@ -404,25 +418,29 @@ The modal opens with `respond_to_modal_turbo_frame`:
 
 ```
 Confirm this output came from research at <Reserve>
-Link to project:
-  ( ) No project (reserve-level)
-  -- Suggested by FAIR Station --
-  (•) Tick-borne allergy dynamics…        ← preselected: project of headline evidence, else first suggested
-  ( ) Lone star tick surveillance…
-  -- Other projects at this reserve --
-  [ search projects… ]                    ← stimulus-autocomplete
-Note (optional) [__________]
-This can't be undone. FAIR Station will add it to the reserve's Zotero library.
+Title (links to doi.org, new tab)
+doi: 10.5555/…
+Link to a RAMS project suggested by FAIR Station
+  (•) #90001 Tick-borne allergy dynamics…   View project      ← preselected: project of headline evidence, else first suggested
+  ( ) #90003 Lone star tick surveillance…   View project
+Link to another RAMS project at this reserve
+  ( ) Another project
+  [ Search by project title, number or URL ]                  ← stimulus-autocomplete
+Don't link to a RAMS project
+  ( ) The work came from <Reserve>, but isn't tied to a project in RAMS.     ← reserve-level; preselected when there are no suggested projects
+Once confirmed, FAIR Station will add it to the reserve's Zotero library.
 [Cancel] [Confirm]
 ```
 
+- The title and the line under it match the card: a linked title with the DOI, or a plain title with a "View OpenAlex record" link when there's no DOI.
+- Each suggested project has a separate "View project" link (new tab). The project's name isn't the link, because clicking the name selects that project.
 - **Eligible projects** (D6) are worked out in RAMS by `PublicationLeads::EligibleProjects.new(reserve:, lead:)` (with `EligibleProjects.search(reserve, q)` for the autocomplete) and checked on the server by `PublicationLeadConfirmForm`:
   - suggested projects that exist in RAMS;
   - projects with ≥1 visit at the reserve that is `approved` or `in_review` (not `incomplete`, `cancelled` or `denied`), from any year. The existing `Project.with_visits_at_reserve` (`project.rb:241`) counts every visit, so add a scope rather than reuse it. This is close to how `mm/proposed-projects` treats "submitted" (`where.not(status: :incomplete)`), but also leaves out cancelled and denied visits.
   - projects that chose this reserve on page 5: `Project.joins(:reserve_interests).where(project_reserve_interests: { reserve_id: })`. **Added in a follow-up commit once `mm/proposed-projects` merges (D21).** Until then the picker has the other groups only.
 - The confirm modal and the server check both get the lead from `FairStation.client.lead(...)` (§5.2). That gives the lead's real suggested projects, even if it has dropped out of the top 30 since the page loaded.
-- Suggested projects that aren't in RAMS (e.g. the fixture's 90001–90004 before seeding) are shown but can't be selected.
-- Autocomplete: `GET /manager/reserves/:reserve_id/publication_leads/project_options?q=`. Copy the `stimulus-autocomplete` pattern from `shared/projects/team_memberships/_form.html.erb`; don't reuse `VisitProjectMoveForm`.
+- Suggested projects that aren't in RAMS (e.g. the fixture's 90001–90003 before seeding) are left out (§9.2).
+- Autocomplete: `GET /manager/reserves/:reserve_id/publication_leads/project_options?q=`. `q` is part of a title, a project number, or the URL of any RAMS page of a project (the number is read from `/projects/<id>`). A URL finds only eligible projects, like any other search, and the reviewer still picks the result, so they see which project it is before confirming. Copy the `stimulus-autocomplete` pattern from `shared/projects/team_memberships/_form.html.erb`; don't reuse `VisitProjectMoveForm`.
 - On success: the card leaves the frame, a flash says "Confirmed. FAIR Station will add it to Zotero.", and a `Log` row is written.
 - On `AlreadyDecided`: a flash says "Already decided by NAME" and the frame refreshes.
 - On `Unavailable`: a flash says "Couldn't reach FAIR Station. Your decision wasn't saved. Try again."
@@ -441,7 +459,7 @@ This can't be undone. FAIR Station will add it to the reserve's Zotero library.
 
 ### 9.6 Output kinds setting
 
-A "Showing: Articles, Books, Theses, Datasets… · **Change**" line sits at the top of the frame, above the tabs. **Change** opens a modal (`respond_to_modal_turbo_frame`) with one checkbox per group:
+Reserve Info has a **Publications** page, in the menu below "Staff & Notifications", for reserves with `leads_enabled`. (Who can review is set on Staff & Notifications, D4.) It has one checkbox per group under "Types to review", and the note "FAIR Station suggests these types on Part 5 of the annual report, for everyone at the reserve. Anything already confirmed or dismissed isn't affected." Part 5 itself doesn't mention the setting.
 
 | Group key | Label | FAIR Station kinds |
 |---|---|---|
@@ -453,16 +471,17 @@ A "Showing: Articles, Books, Theses, Datasets… · **Change**" line sits at the
 | `software` | Software | software |
 | `other` | Everything else | audio_visual, event, image, interactive_resource, other, output_management_plan, peer_review, physical_object, sound, standard |
 
-- The groups live in one constant, `PublicationLeads::KindGroups`. RAMS stores **unchecked group keys** in `reserves.publication_lead_excluded_kinds`, and expands them into FAIR Station kinds for `exclude_kinds[]`.
+- The groups live in one place, `PublicationLeads::KindGroups`. RAMS stores **unchecked group keys** in `reserves.publication_lead_excluded_kinds`, and expands them into FAIR Station kinds for `exclude_kinds[]`.
 - Storing what's **excluded** means anything new defaults to shown. FAIR Station maps unknown kinds to `other`, so a new kind falls under "Everything else".
-- At least one group must stay checked (validation error otherwise).
-- Saving PATCHes `/manager/reserves/:reserve_id/publication_lead_settings`, then reloads the frame. Changes apply right away:
+- At least one group must stay checked ("Choose at least one type." otherwise).
+- Saving PATCHes `/manager/reserves/:reserve_id/reserve_info/publications` and returns to the page. The next time Part 5 loads its leads:
   - Pending leads of excluded kinds disappear from To review.
   - They come back if the kind is turned on again.
   - Confirmed and Dismissed are unaffected.
-- Permission: anyone who passes `confirm_current_reserve_manager!` (with `unless: super_admin?`). It doesn't need `review_publication_leads`.
-- It writes a `publication_lead_settings_updated` `Log` row (record: reserve; metadata: before and after group keys).
-- It works when FAIR Station is down, since it's a RAMS-only save. The frame then shows the error state as usual.
+- Permission: the same as the other Reserve Info pages. All personnel can open it; only Administrators at the reserve and super admins can save. Everyone else sees the boxes disabled, with "An Administrator at the reserve can change these."
+- It writes a `publication_lead_settings_updated` `Log` row (record: reserve; metadata: the hidden group keys before and after). Saving without a change writes nothing.
+- Restoring a dismissed lead whose type is now hidden sends it back to pending, but it won't show in To review until the type is turned on again. The message after a restore says so.
+- It works when FAIR Station is down, since it's a RAMS-only save.
 
 ### 9.7 Routes and controller
 
@@ -480,7 +499,9 @@ namespace :manager do
         # later: resource :deferral, only: [:create, :update]
       end
     end
-    resource :publication_lead_settings, only: [:edit, :update]   # later (§9.6)
+    namespace :reserve_info do
+      resource :publications, only: [:edit, :update]    # which types to review (§9.6)
+    end
   end
 end
 ```
@@ -494,9 +515,9 @@ The original plan, for reference:
 - Returns 404 unless `leads_enabled`.
 - `index` renders the frame for `?status=&page=`.
 - Member actions call `FairStation.client.decide` and answer with Turbo Streams, or redirect otherwise.
-- Every FairStation call passes the reserve's `exclude_kinds` (via `PublicationLeads::KindGroups.excluded_kinds_for(reserve)`).
+- Every FairStation call passes the reserve's `exclude_kinds` (via `PublicationLeads::KindGroups.excluded_kinds_at(reserve)`).
 
-`Manager::PublicationLeadSettingsController` handles `edit`/`update` for §9.6, with `confirm_current_reserve_manager!` and the `leads_enabled` 404.
+`Manager::ReserveInfo::PublicationsController` handles `edit`/`update` for §9.6, with the same checks as the other Reserve Info controllers and a 404 unless `leads_enabled`. `PublicationLeadSettingsForm` validates, saves and logs the choice.
 
 ## 10. Monthly new-leads email
 
@@ -622,18 +643,18 @@ Including `doi` and `title` makes these rows a cheap fallback record of decision
   - a `Log` row is written only on success, with the reserve as record, the project as `record_about`, and JSON metadata including `doi`;
   - a project not among the lead's suggested projects (from `lead(...)`), with no visit and no page 5 interest, is rejected;
   - decision responses replace the tab bar with the new counts;
-  - output kinds settings: any personnel can save, unchecking every group fails validation, a `Log` row is written, and the leads request sends the expanded `exclude_kinds`;
+  - output kinds settings: only Administrators and super admins can save, others see the choices, unchecking every group fails validation, a `Log` row is written, and the leads request sends the expanded `exclude_kinds`;
   - the flash messages for `Unavailable` and `AlreadyDecided`;
-  - Part 5 approval: a super admin who isn't an Administrator at the reserve can't save it (D18).
+  - UCOP sign-off: an Administrator can mark a year ready and undo it; a super admin who isn't an Administrator at the reserve sees no button (D18).
 - **System spec** (Capybara + axe, `FakeClient`):
   - review the fixture (with "Strong match" and "Possible match" badges), expand evidence;
-  - confirm with a project and a note, and see the note on the Confirmed card; dismiss with "Other…" and a note, and see it on the Dismissed card; restore;
+  - confirm with a project, and see it on the Confirmed card; dismiss with "Other…" and a note, and see it on the Dismissed card; restore;
   - the Zotero section starts collapsed and opens to show the reserve's login;
   - a user **without** the review flag defers with a note; a reviewer sees the note in Deferred and confirms it;
-  - read-only view without the flag, where the output kinds setting can still be changed;
+  - read-only view without the flag; changing the output kinds in Reserve Info, then going back to Part 5;
   - turning off Articles hides article leads and the To review count drops;
   - the error state when unavailable;
-  - the approval box still saves.
+  - signing off marks only the year shown, keeps the leads loaded, and can be undone.
 
 ## 14. Build plan
 
@@ -647,17 +668,17 @@ The PR title uses the Conventional Commit format, e.g. `feat(leads): FAIR Statio
 
 One commit per item, in this order.
 
-**Demo slice (built first, 18 Dec 2026):** the first seven items below, so Quail Ridge can try reviewing leads locally before the rest is built. Defer, the output kinds setting and the email wait until they've seen it. The demo slice leaves out of its items: the `publication_lead_excluded_kinds` and `receive_publication_leads_email` columns, the client's `new_leads`/`mark_notified`, and the Deferred tab (hidden until defer lands). Restore needs the review flag for now; when defer lands, sending a lead back from Deferred is open to everyone (D15).
+**Demo slice (built first, 18 Dec 2026):** the first seven items below, so Quail Ridge can try reviewing leads locally before the rest is built. Defer and the email wait until they've seen it. The output kinds setting was going to wait too, but was added on 21 Dec 2026 because reserves differ in what they want to review. The demo slice leaves out of its items: the `publication_lead_excluded_kinds` and `receive_publication_leads_email` columns, the client's `new_leads`/`mark_notified`, and the Deferred tab (hidden until defer lands). Restore needs the review flag for now; when defer lands, sending a lead back from Deferred is open to everyone (D15).
 
-- [x] **Storage** (demo slice: `leads_enabled` and `review_publication_leads` only)**:** migration for `reserves.leads_enabled` and `publication_lead_excluded_kinds`, plus `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`, with the Administrator backfill. `ReservePersonnelForm` sets both flags for new Administrators. Add the review checkbox next to Role in the staff edit form, and the email flag to the Staff and Notifications table and form like the current email flags (§6, D4).
+- [x] **Storage** (so far: everything but `receive_publication_leads_email`)**:** migration for `reserves.leads_enabled` and `publication_lead_excluded_kinds`, plus `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`, with the Administrator backfill. `ReservePersonnelForm` sets both flags for new Administrators. Add the review checkbox next to Role in the staff edit form, and the email flag to the Staff and Notifications table and form like the current email flags (§6, D4).
 - [x] **Client** (demo slice: without `new_leads`/`mark_notified`)**:** the `FairStation::Client` interface, `Lead`/`LeadPage`, the errors, `FakeClient` (fixture, `tmp/` decisions file in development, in-memory store in tests), `UnavailableClient`, and the environment selection (§4, §7). Fixture: `spec/fixtures/files/fair_station/leads_response.json`.
 - [x] **Dev setup:** the `dev:fair_station` rake task and its spec (§16), so every later step can be checked in the browser.
-- [x] **Part 5:** restructure the approval form, add the lazy `publication_leads` frame with tabs, counts, error state and empty states, the collapsible Zotero section, and the approval help text (§9.1).
+- [x] **Part 5:** give the UCOP sign-off its own strip, add the lazy `publication_leads` frame with tabs, counts, error state and empty states, and the collapsible Zotero section (§9.1).
 - [x] **Card and evidence:** presenter, collapsed card with the Strong/Possible match badge, expanded evidence with bold highlights, reason text in `en.yml` (§5.4, §9.2, §9.3).
-- [x] **Confirm:** single-lead fetch, `EligibleProjects` (suggested and visited), `PublicationLeadConfirmForm`, modal with autocomplete, `Log` row, note on the Confirmed card (§9.4, §11).
+- [x] **Confirm:** single-lead fetch, `EligibleProjects` (suggested and visited), `PublicationLeadConfirmForm`, modal with autocomplete, `Log` row (§9.4, §11).
 - [x] **Dismiss and restore:** inline reason panel with the "Other…" note, undo, restore from Dismissed, note on the Dismissed card (§9.5).
 - [ ] **Defer:** the Decide later form with a note, the Deferred tab, editing the note, back to review, permissions for everyone (§9.5, D15).
-- [ ] **Output kinds setting:** `KindGroups`, the settings modal and controller, `exclude_kinds` on every call (§9.6).
+- [x] **Output kinds setting** (21 Dec 2026)**:** `KindGroups`, the Reserve Info → Publications page, `exclude_kinds` on every call (§9.6).
 - [ ] **Permissions:** helpers with `unless: super_admin?`, and each row of §8.
 - [ ] **Email:** `new_leads` and `mark_notified` on the client interface and `FakeClient`, `ManagerMailer#publication_leads_ready`, and the `publication_leads:send_new_leads_email` task (§10).
 - [ ] **Tests:** everything in §13, including the system spec with axe.
@@ -666,9 +687,9 @@ One commit per item, in this order.
 ### 14.2 Ready to merge when
 
 - After `bin/rails db:drop dev:prime && bin/rails db:migrate dev:fair_station`, signing in as `manager@single-tree.test` and opening `/manager/reserves/27/reports/2027/report_part_5` shows all 8 fixture leads.
-- A reviewer can confirm (with a project), dismiss (with a reason), restore and defer. A user without the flag can defer and change the output kinds, but can't confirm or dismiss.
+- A reviewer can confirm (with a project), dismiss (with a reason), restore and defer. A user without the flag can defer, but can't confirm or dismiss. An Administrator can change the output kinds.
 - Turning off a kind hides its leads and updates the To review count.
-- Stopping the fake client (`FAIR_STATION_FAKE=unavailable`) shows the error state, and the approval box and Zotero section still work.
+- Stopping the fake client (`FAIR_STATION_FAKE=unavailable`) shows the error state, and the sign-off strip and Zotero section still work.
 - Running `bin/rails publication_leads:send_new_leads_email` locally sends one email (visible at `/letter_opener`), and a second run sends nothing.
 - Reserves without `leads_enabled` see the old Part 5 page unchanged.
 - CI is green (RuboCop, RSpec, Jest, YARD).
@@ -712,8 +733,7 @@ What it creates or updates:
 | Personnel: `manager@single-tree.test` | Administrator at 27, with `review_publication_leads` and `receive_publication_leads_email` true. This is the reviewer path as a non-admin. |
 | Personnel: `river@researcher.test` | View Only at 27, **without** `review_publication_leads`. This is the read-only (later, defer-only) path. |
 | Projects **90001, 90002, 90003** | Fixed ids, with the fixture's titles: "Tick-borne allergy dynamics in large bipedal mammals", "Diet reconstruction from Sasquatch scat", "Lone star tick surveillance on oak savanna trails". Research projects built like `project_defaults` + the research project in `db/seeds/development/projects.rb` (owner, applicant, `project_type`, title, abstract, method fields, end date after start date, an `involves_*`, `status: :open`). |
-| **No project 90004** ("Occupancy modelling of elusive large mammals") | Skipped on purpose, to test "suggested but not in RAMS, so not selectable". |
-| Project **90010** | "Acorn woodpecker granary census", so the "Other projects at this reserve" autocomplete has a result. A fixed id past 90004, so MySQL's auto-increment never hands out 90004. |
+| Project **90010** | "Acorn woodpecker granary census", so the "Link to another RAMS project at this reserve" search has a result. |
 | One approved visit per project at 27 | Copy the visit in `projects.rb` (~line 128): `user`, `project`, `reserve`, `purpose_of_visit`, `project_type: "research"` (Visit's own lowercase enum), times, end date after start date, `starts_at`/`ends_at`, **`sign_token`** (NOT NULL; a fixed `development-fair-station-<project id>` so reruns find the same visit), `status: :approved`. |
 
 At the end it prints the sign-in details and the URLs.

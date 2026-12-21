@@ -6,8 +6,19 @@ require Rails.root.join("db/seeds/fair_station_leads")
 
 RSpec.describe DevelopmentSeeds::FairStationLeads do
   before do
+    skip_past_fixed_ids
     load Rails.root.join("db/seeds/base.rb")
     load Rails.root.join("db/seeds/development.rb")
+  end
+
+  # On a fresh database, MySQL can give the base seeds' own records reserve 27
+  # or a project id from 90001 up, which the task needs. Using higher ids once
+  # moves the next ids past those, and MySQL doesn't rewind them on rollback.
+  def skip_past_fixed_ids
+    ActiveRecord::Base.transaction(requires_new: true) do
+      create(:project, id: 90_100, reserve: create(:reserve, id: 1_000))
+      raise ActiveRecord::Rollback
+    end
   end
 
   def run_seeds
@@ -20,7 +31,6 @@ RSpec.describe DevelopmentSeeds::FairStationLeads do
     expect(reserve).to have_attributes(id: 27, name: "Quail Ridge Reserve", leads_enabled: true)
     expect(reserve.managing_campus).to be_present
     expect(Project.where(id: [ 90001, 90002, 90003 ]).pluck(:title)).to match_array(described_class::FIXTURE_PROJECTS.values)
-    expect(Project.exists?(90004)).to be(false)
     expect(Project.find(90010).visits.approved.where(reserve: reserve)).to exist
     expect(Visit.approved.where(reserve: reserve, project_id: [ 90001, 90002, 90003 ]).count).to eq(3)
 
@@ -30,12 +40,11 @@ RSpec.describe DevelopmentSeeds::FairStationLeads do
     expect(viewer).to have_attributes(role: "View Only", review_publication_leads: false)
   end
 
-  it "suggests every fixture project that it creates" do
+  it "creates every project the fixture suggests" do
     fixture = JSON.parse(file_fixture("fair_station/leads_response.json").read)
     suggested = fixture["data"].flat_map { |lead| lead["projects"] }.to_h { |p| [ p["rams_project_id"], p["title"] ] }
 
-    expect(suggested).to include(described_class::FIXTURE_PROJECTS)
-    expect(suggested.keys).to include(90004)
+    expect(suggested).to eq(described_class::FIXTURE_PROJECTS)
   end
 
   it "can run twice without changing anything" do

@@ -12,15 +12,13 @@ module DevelopmentSeeds
 
     RESERVE_ID = 27
     RESERVE_NAME = "Quail Ridge Reserve"
-    # Fixed ids so they match the fixture's suggested projects. 90004 is left
-    # out on purpose: a suggestion RAMS doesn't have, which can't be selected.
+    # Fixed ids so they match the fixture's suggested projects.
     FIXTURE_PROJECTS = {
       90001 => "Tick-borne allergy dynamics in large bipedal mammals",
       90002 => "Diet reconstruction from Sasquatch scat",
       90003 => "Lone star tick surveillance on oak savanna trails"
     }.freeze
-    # A project at the reserve that FAIR Station doesn't suggest. Its fixed id
-    # sits past 90004, so MySQL's auto-increment never hands 90004 out.
+    # A project at the reserve that FAIR Station doesn't suggest.
     OTHER_PROJECT = { 90010 => "Acorn woodpecker granary census" }.freeze
     PROJECTS = FIXTURE_PROJECTS.merge(OTHER_PROJECT).freeze
     REVIEWER_EMAIL = "manager@single-tree.test"

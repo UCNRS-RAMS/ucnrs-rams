@@ -30,10 +30,10 @@ RSpec.describe ExternalApis::FairStation::FakeClient do
   end
 
   it "confirms a lead and returns fresh counts" do
-    result = decide(9001, "confirmed", project_id: 90001, note: "Wren's paper")
+    result = decide(9001, "confirmed", project_id: 90001)
 
     expect(result.lead.status).to eq("confirmed")
-    expect(result.lead.decision).to have_attributes(rams_project_id: 90001, note: "Wren's paper")
+    expect(result.lead.decision).to have_attributes(rams_project_id: 90001, note: nil)
     expect(result.lead.decision.decided_by).to have_attributes(rams_user_id: user.id, name: "Pat Manager")
     expect(result.counts).to include("pending" => 7, "confirmed" => 1)
     expect(client.leads(reserve_id: 27, status: "confirmed").leads.map(&:match_id)).to eq([ 9001 ])

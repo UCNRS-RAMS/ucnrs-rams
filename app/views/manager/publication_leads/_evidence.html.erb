@@ -1,17 +1,14 @@
 <li class="lead-evidence-item">
-  <p class="lead-evidence-reason"><%= evidence.reason %></p>
-  <% if evidence.project_title %>
-    <p><%= t("manager.publication_leads.evidence.project", title: evidence.project_title) %></p>
+  <p class="lead-evidence-reason"><%= publication_lead_reason(evidence) %></p>
+  <% if evidence.project %>
+    <p class="lead-evidence-project">
+      <%= t("manager.publication_leads.card.project") %> <%= publication_lead_project(evidence.project) %>
+    </p>
   <% end %>
   <% if evidence.people.any? %>
     <ul class="lead-evidence-people">
       <% evidence.people.each do |person| %>
-        <li>
-          <%= person.name %>
-          <% if person.orcid_url %>
-            (<%= link_to t("manager.publication_leads.evidence.orcid"), person.orcid_url, target: "_blank", rel: "noopener" %>)
-          <% end %>
-        </li>
+        <li><%= publication_lead_person(person) %></li>
       <% end %>
     </ul>
   <% end %>

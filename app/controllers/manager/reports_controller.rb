@@ -7,6 +7,8 @@ class Manager::ReportsController < Manager::ApplicationController
   before_action :confirm_current_reserve_manager!, unless: -> { super_admin? }
   before_action :is_administrator!, only: [:update]
 
+  helper_method :can_sign_off?
+
   layout "manager"
 
   FISCAL_MONTH_BEGIN = 7
@@ -184,6 +186,12 @@ class Manager::ReportsController < Manager::ApplicationController
   end
 
   private
+
+  # The same people is_administrator! lets save a report. Super admins only
+  # count if they're an Administrator at the reserve.
+  def can_sign_off?
+    current_reserve.personnel.role(current_user) == "Administrator"
+  end
 
   def annual_report
     AnnualReport
