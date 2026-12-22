@@ -7,6 +7,8 @@ class Manager::ReportsController < Manager::ApplicationController
   before_action :confirm_current_reserve_manager!, unless: -> { super_admin? }
   before_action :is_administrator!, only: [:update]
 
+  helper_method :can_sign_off?
+
   layout "manager"
 
   FISCAL_MONTH_BEGIN = 7
@@ -184,6 +186,14 @@ class Manager::ReportsController < Manager::ApplicationController
   end
 
   private
+
+  # Signing off saves through update, which is_administrator! guards for
+  # super admins too, so only an Administrator at the reserve gets the button.
+  # Reserve Info -> Publications lets super admins in because its guard skips
+  # them; this one has always applied to everyone.
+  def can_sign_off?
+    reserve_administrator?
+  end
 
   def annual_report
     AnnualReport

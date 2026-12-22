@@ -2492,6 +2492,16 @@ en:
         affiliations: Affiliations
         project_abstract: Project Abstract
         none: None
+      part_5_sign_off:
+        title: UCOP sign-off
+        not_ready: Not ready yet
+        ready: Ready for UCOP
+        mark_ready: Mark Part 5 ready for UCOP
+        mark_not_ready: Mark as not ready
+        help: >-
+          Mark Part 5 ready once you've reviewed the publications above. Each one
+          saves as soon as you confirm or dismiss it.
+        administrators_only: An Administrator at the reserve marks Part 5 ready for UCOP.
       report_part_5:
         direction_1: >-
           Publications are now handled through Zotero. UCOP will retrieve

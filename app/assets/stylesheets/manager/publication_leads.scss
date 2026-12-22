@@ -2,6 +2,58 @@
 
 // FAIR Station publication leads on Annual Report Part 5.
 .manager.reports .report {
+  .ucop-sign-off {
+    align-items: center;
+    background-color: $light-gray;
+    border: 1px solid $gray;
+    border-radius: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+    margin: 3rem 0 2rem;
+    padding: 0.75rem 1rem;
+    scroll-margin-top: 2rem;
+
+    h2 {
+      font-size: 1rem;
+      font-weight: $semi-bold;
+      margin: 0;
+    }
+
+    .fiscal-year-select {
+      margin: 0;
+    }
+  }
+
+  .ucop-sign-off-status {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .ucop-sign-off-badge {
+    background-color: $white;
+    border: 1px solid $gray;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: $semi-bold;
+    padding: 0.125rem 0.625rem;
+
+    &.ucop-sign-off-badge--ready {
+      background-color: $green;
+      border-color: $lightgreen;
+    }
+  }
+
+  .ucop-sign-off-help {
+    color: $dark-bluegray;
+    flex-basis: 100%;
+    font-size: 0.8125rem;
+    margin: 0;
+  }
+
   .publication-leads-intro {
     font-size: 0.9375rem;
     margin-bottom: 1.5rem;

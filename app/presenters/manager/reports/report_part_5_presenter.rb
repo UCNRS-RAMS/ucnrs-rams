@@ -14,6 +14,10 @@ class Manager::Reports::ReportPart5Presenter < Manager::Reports::ReportBasePrese
     :part_5_approved
   end
 
+  def signed_off?
+    form_annual_report.part_5_approved?
+  end
+
   private
 
   def reserve
