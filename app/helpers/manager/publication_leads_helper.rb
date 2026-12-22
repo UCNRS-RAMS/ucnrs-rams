@@ -24,7 +24,7 @@ module Manager::PublicationLeadsHelper
     names = evidence.people.map(&:name)
 
     t(
-      "manager.publication_leads.signals.#{evidence.reason_key}_html",
+      "manager.publication_leads.signals.#{evidence.reason_key}",
       station_name: evidence.station_name,
       name: names.first,
       names: to_sentence(names),

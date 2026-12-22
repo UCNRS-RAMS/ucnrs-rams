@@ -1610,13 +1610,11 @@ en:
         possible: Possible match
       tabs:
         pending: To review (%{count})
-        deferred: Deferred (%{count})
         confirmed: Confirmed (%{count})
         dismissed: Dismissed (%{count})
       tabs_label: Publication leads
       empty:
         pending: No leads to review. FAIR Station will add new ones as it finds them.
-        deferred: Nothing deferred. Use Decide later on a lead you're not sure about.
         confirmed: Nothing confirmed yet.
         dismissed: Nothing dismissed.
       kinds:
@@ -1644,14 +1642,14 @@ en:
         not_research_output: Not research output
         other: Other
       signals:
-        station_name_html: "%{station_name} is named in this work"
-        pi_orcid_html: Written by your project PI, %{name} (matched by ORCID)
-        team_authors_html: "Two or more authors are on your project team: %{names}"
-        pi_name_html: An author's name matches your project PI, %{name}
-        activity_title_html: Title or abstract matches your project's title
-        topic_html: Title or abstract matches your project's topics, taxa or keywords
-        pi_institution_html: An author's name and institution match your project PI
-        unknown_html: Matched by FAIR Station
+        station_name: "%{station_name} is named in this work"
+        pi_orcid: Written by your project PI, %{name} (matched by ORCID)
+        team_authors: "Two or more authors are on your project team: %{names}"
+        pi_name: An author's name matches your project PI, %{name}
+        activity_title: Title or abstract matches your project's title
+        topic: Title or abstract matches your project's topics, taxa or keywords
+        pi_institution: An author's name and institution match your project PI
+        unknown: Matched by FAIR Station
       evidence:
         in_title: In title
         in_abstract: In abstract

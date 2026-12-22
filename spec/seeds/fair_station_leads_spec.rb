@@ -14,6 +14,10 @@ RSpec.describe DevelopmentSeeds::FairStationLeads do
   # On a fresh database, MySQL can give the base seeds' own records reserve 27
   # or a project id from 90001 up, which the task needs. Using higher ids once
   # moves the next ids past those, and MySQL doesn't rewind them on rollback.
+  # `ALTER TABLE ... AUTO_INCREMENT` would be clearer, but in MySQL it commits
+  # the open transaction, which would break the rollback between examples.
+  # The ids are fixed because the fixture JSON names reserve 27 and projects
+  # 90001 to 90003.
   def skip_past_fixed_ids
     ActiveRecord::Base.transaction(requires_new: true) do
       create(:project, id: 90_100, reserve: create(:reserve, id: 1_000))

@@ -4,7 +4,7 @@
 # (docs/specs/fair-station-publication-leads.md). Lead data lives in FAIR
 # Station; RAMS only checks who may act and records decisions in the log.
 class Manager::PublicationLeads::BaseController < Manager::ApplicationController
-  VISIBLE_STATUSES = %w[pending confirmed dismissed].freeze
+  VISIBLE_STATUSES = Manager::PublicationLeads::IndexPresenter::TABS
 
   before_action :authenticate_user!
   before_action :confirm_current_reserve_manager!, unless: -> { super_admin? }
@@ -90,6 +90,6 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
   end
 
   def lead_presenter(lead)
-    Manager::PublicationLeads::LeadPresenter.wrap([ lead ]).first
+    Manager::PublicationLeads::LeadPresenter.wrap([ lead ], reserve: current_reserve).first
   end
 end

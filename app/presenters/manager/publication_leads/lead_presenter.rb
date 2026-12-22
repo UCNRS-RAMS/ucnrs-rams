@@ -9,15 +9,22 @@ class Manager::PublicationLeads::LeadPresenter
 
   LinkedProject = Data.define(:id, :title, :in_rams)
 
-  delegate :match_id, :status, :title, :doi, :venue, :published_year, :decision, :deferral,
+  delegate :match_id, :status, :title, :doi, :venue, :published_year, :decision,
     :high_confidence?, :openalex_only?, to: :lead
 
   # Looks up the RAMS projects for all the leads at once, not once per card.
-  def self.wrap(leads)
+  # Only projects with a visit at this reserve count, so every project link
+  # opens under this reserve.
+  def self.wrap(leads, reserve:)
     ids = leads.flat_map { |lead| [ *lead.suggested_project_ids, lead.decision&.rams_project_id ] }.compact.uniq
-    titles = ids.any? ? Project.where(id: ids).pluck(:id, :title).to_h : {}
+    titles = ids.any? ? projects_at(reserve).where(id: ids).pluck(:id, :title).to_h : {}
     leads.map { |lead| new(lead, rams_project_titles: titles) }
   end
+
+  def self.projects_at(reserve)
+    Project.where(id: Visit.where(reserve: reserve).select(:project_id))
+  end
+  private_class_method :projects_at
 
   def initialize(lead, rams_project_titles:)
     @lead = lead
@@ -75,8 +82,8 @@ class Manager::PublicationLeads::LeadPresenter
     lead.evidence_by_points.map { |item| present_evidence(item) }
   end
 
-  # FAIR Station gets its projects from RAMS, so they should all exist. One
-  # that has since gone from RAMS is left out.
+  # FAIR Station gets its projects from RAMS, so they should all be here. One
+  # that has since gone from RAMS, or has no visit at this reserve, is left out.
   def projects
     @projects ||= lead.suggested_projects
       .select { |project| rams_project_titles.key?(project.rams_project_id) }

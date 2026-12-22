@@ -11,6 +11,7 @@
           <p><%= t(".leads_intro", reserve: @presenter.reserve_name) %></p>
           <p><%= t(".leads_intro_confirm") %></p>
         </div>
+        <%# Leads aren't tied to a report year: Part 5 shows the reserve's current leads whichever fiscal year is open, and signing off a year means the leads available then were worked through. %>
         <%# Permanent, so changing the fiscal year or signing off keeps the loaded leads. The id names the reserve, so switching reserves loads that reserve's leads. %>
         <%= tag.div id: "publication_leads_reserve_#{current_reserve.id}", data: { turbo_permanent: true } do %>
           <%= turbo_frame_tag "publication_leads",

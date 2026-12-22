@@ -3,6 +3,7 @@
 # The leads area on Annual Report Part 5: tabs with counts from FAIR Station,
 # one page of lead cards, and paging for the decided tabs (spec §9.1).
 class Manager::PublicationLeads::IndexPresenter
+  # The tabs, in order. The controllers accept only these statuses.
   TABS = %w[pending confirmed dismissed].freeze
 
   attr_reader :reserve, :lead_page
@@ -20,7 +21,7 @@ class Manager::PublicationLeads::IndexPresenter
   end
 
   def leads
-    @leads ||= Manager::PublicationLeads::LeadPresenter.wrap(lead_page.leads)
+    @leads ||= Manager::PublicationLeads::LeadPresenter.wrap(lead_page.leads, reserve: reserve)
   end
 
   def tabs
