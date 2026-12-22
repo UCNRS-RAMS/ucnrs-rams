@@ -166,6 +166,9 @@ Rails.application.routes.draw do
         resources :logs, only: [:show], controller: "visits/logs"
         resources :reserve_info, only: [:index, :create], controller: "visits/reserve_info"
         resources :invoices, only: [:index], as: "invoice", controller: "visits/invoices"
+        resource :project_move, only: [:edit, :update], controller: "visits/project_moves" do
+          get :confirm
+        end
       end
 
       namespace :reports do

@@ -1,0 +1,75 @@
+<turbo-frame id="modal-content">
+  <div class="modal-content visit-project-move-modal" data-modal-target="dialog openOnLoad">
+    <p class="screenreader-text">
+      <span id="modal-title"><%= t(".title") %></span>
+    </p>
+    <div class="close">
+      <%= image_tag "x.svg", height: "16px", width: "16px",
+        id: "x-icon",
+        data: { action: "click->modal#close" },
+        alt: t("alt.icon_x")
+      %>
+    </div>
+
+    <section>
+      <header class="modal-header">
+        <h2 class="modal-title"><%= t(".title") %></h2>
+      </header>
+
+      <% if @presenter.valid? %>
+        <table class="visit-info">
+          <tr>
+            <th scope="row"><%= t(".visit") %></th>
+            <td>
+              <%= t(".visit_summary",
+                id: @presenter.visit_id,
+                reserve: @presenter.visit_reserve_name,
+                dates: @presenter.visit_date_range,
+                status: @presenter.visit_status) %>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><%= t(".from_project") %></th>
+            <td><%= @presenter.project_label(@presenter.from_project) %></td>
+          </tr>
+          <tr>
+            <th scope="row"><%= t(".to_project") %></th>
+            <td><%= @presenter.project_label(@presenter.to_project) %></td>
+          </tr>
+        </table>
+
+        <% if (names = @presenter.visitors_not_on_destination_team).any? %>
+          <div class="warning">
+            <p><%= t(".visitors_not_on_team") %></p>
+            <ul>
+              <% names.each do |name| %>
+                <li><%= name %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      <% else %>
+        <div>
+          <% @presenter.error_messages.each do |message| %>
+            <%= tag.p message, class: "alert" %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <section id="modal-footer" class="modal-footer">
+      <%= render partial: "shared/turbo_frame/flash-modal", locals: { flash: flash } %>
+      <section class="buttons">
+        <%= link_to t("cancel"), "#", class: "close", data: { action: "click->modal#close" } %>
+        <% if @presenter.valid? %>
+          <%= button_to t(".confirm"),
+            manager_reserve_visit_project_move_path(@presenter.reserve_id, @presenter.visit_id),
+            method: :patch,
+            params: { project_id: @presenter.to_project.id },
+            class: "active",
+            form: { data: { "turbo-frame": "_top" } } %>
+        <% end %>
+      </section>
+    </section>
+  </div>
+</turbo-frame>
