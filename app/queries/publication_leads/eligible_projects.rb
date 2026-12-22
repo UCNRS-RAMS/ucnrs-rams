@@ -25,8 +25,11 @@ module PublicationLeads
       return projects.where(id: id_in_url) if id_in_url
 
       pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query)}%"
-      projects.where(Project.arel_table[:title].matches(pattern))
-        .or(projects.where(id: query.delete_prefix("#").to_i))
+      by_title = projects.where(Project.arel_table[:title].matches(pattern))
+      # Only a whole number is a project number, so "2024 survey" doesn't
+      # also find project #2024.
+      number = query.delete_prefix("#")
+      number.match?(/\A\d+\z/) ? by_title.or(projects.where(id: number)) : by_title
     end
 
     def initialize(reserve:, lead:)

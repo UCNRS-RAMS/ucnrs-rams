@@ -495,6 +495,17 @@ RSpec.describe "Manager publication leads", type: :request do
       end
     end
 
+    it "finds a project by its number, but not from a number inside other words" do
+      project_with_visit(reserve, id: 801)
+      sign_in(personnel_at(reserve, reviewer: true))
+
+      get project_options_manager_reserve_publication_leads_path(reserve, q: "#801")
+      expect(Nokogiri::HTML(response.body).css("li").map(&:text)).to eq([ "#801 Project 801" ])
+
+      get project_options_manager_reserve_publication_leads_path(reserve, q: "801 survey")
+      expect(response.body).to include("No matching projects")
+    end
+
     it "doesn't find a project from its URL when it isn't at the reserve" do
       elsewhere = project_with_visit(create(:reserve), id: 804)
       sign_in(personnel_at(reserve, reviewer: true))
