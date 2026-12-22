@@ -219,6 +219,17 @@ RSpec.describe "Manager publication leads", type: :request do
       expect(response.body).to include("#90003 Project 90003")
     end
 
+    it "doesn't offer a suggested project with no visit at this reserve" do
+      project_with_visit(reserve, id: 90001)
+      project_with_visit(create(:reserve), id: 90003)
+      sign_in(personnel_at(reserve, reviewer: true))
+
+      get new_manager_reserve_publication_lead_confirmation_path(reserve, 9007)
+
+      expect(response.body).to include("#90001 Project 90001")
+      expect(response.body).not_to include("Project 90003")
+    end
+
     it "links the publication and each suggested project in a new tab" do
       project = project_with_visit(reserve, id: 90001)
       sign_in(personnel_at(reserve, reviewer: true))

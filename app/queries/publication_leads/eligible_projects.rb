@@ -2,8 +2,8 @@
 
 module PublicationLeads
   # The projects a reviewer may link a confirmed lead to (spec D6, §9.4): the
-  # projects FAIR Station suggested that exist in RAMS, and any project with an
-  # approved or in-review visit at the reserve, from any year. Projects that
+  # projects FAIR Station suggested that have a visit at the reserve, and any
+  # project with an approved or in-review visit at the reserve, from any year. Projects that
   # chose the reserve on page 5 join once mm/proposed-projects merges (D21).
   class EligibleProjects
     VISIT_STATUSES = %w[approved in_review].freeze
@@ -34,10 +34,12 @@ module PublicationLeads
       @lead = lead
     end
 
-    # Suggested projects that exist in RAMS, in FAIR Station's order.
+    # Suggested projects with a visit at the reserve, in FAIR Station's order.
+    # These are the ones the lead card shows.
     def suggested
       @suggested ||= begin
-        found = Project.where(id: lead.suggested_project_ids).index_by(&:id)
+        found = Project.where(id: Visit.where(reserve: reserve).select(:project_id))
+          .where(id: lead.suggested_project_ids).index_by(&:id)
         lead.suggested_project_ids.filter_map { |id| found[id] }
       end
     end
