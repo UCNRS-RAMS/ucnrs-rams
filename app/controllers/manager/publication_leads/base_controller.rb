@@ -4,7 +4,7 @@
 # (docs/specs/fair-station-publication-leads.md). Lead data lives in FAIR
 # Station.
 class Manager::PublicationLeads::BaseController < Manager::ApplicationController
-  VISIBLE_STATUSES = %w[pending confirmed dismissed].freeze
+  VISIBLE_STATUSES = Manager::PublicationLeads::IndexPresenter::TABS
 
   before_action :authenticate_user!
   before_action :confirm_current_reserve_manager!, unless: -> { super_admin? }
