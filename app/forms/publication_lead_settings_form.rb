@@ -23,12 +23,12 @@ class PublicationLeadSettingsForm
   def save
     return false unless valid?
 
-    hidden_before = reserve.publication_lead_excluded_kinds
+    hidden_before = reserve.publication_lead_hidden_groups
     hidden_after = PublicationLeads::KindGroups::KEYS - kind_groups
     return true if hidden_before == hidden_after
 
     reserve.transaction do
-      reserve.publication_lead_excluded_kinds = hidden_after
+      reserve.publication_lead_hidden_groups = hidden_after
       # Gaps in the reserve's other details, such as a missing country,
       # shouldn't stop this choice from saving.
       reserve.save!(validate: false)

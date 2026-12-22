@@ -17,7 +17,7 @@ RSpec.describe "Reserve Info publications", type: :request do
   end
 
   def hidden_groups
-    reserve.reload.publication_lead_excluded_kinds
+    reserve.reload.publication_lead_hidden_groups
   end
 
   it "starts with every type ticked" do
@@ -103,7 +103,7 @@ RSpec.describe "Reserve Info publications", type: :request do
   end
 
   it "keeps the hidden types out of the count after a decision" do
-    reserve.update!(publication_lead_excluded_kinds: %w[datasets reports software other])
+    reserve.update!(publication_lead_hidden_groups: %w[datasets reports software other])
     sign_in(personnel_at(reserve, reviewer: true))
 
     post manager_reserve_publication_lead_dismissal_path(reserve, 9002), params: { tab: "pending" },
