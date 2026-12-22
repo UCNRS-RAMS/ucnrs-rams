@@ -103,6 +103,17 @@ RSpec.describe "Manager publication leads", type: :request do
       expect(card(9003).text).not_to include("Lone star tick surveillance")
     end
 
+    it "leaves out a suggested project with no visit at this reserve" do
+      project_with_visit(reserve, id: 90002)
+      project_with_visit(create(:reserve), id: 90003)
+      sign_in(personnel_at(reserve, reviewer: true))
+
+      get manager_reserve_publication_leads_path(reserve)
+
+      expect(card(9003).at_css(".lead-card-meta").text.squish).to start_with("Possible RAMS project: Diet reconstruction")
+      expect(card(9003).text).not_to include("Project 90003")
+    end
+
     it "shows the leads to any personnel at the reserve, and to super admins" do
       [ personnel_at(reserve, reviewer: false, role: "View Only"), create(:user, :confirmed, admin: true) ].each do |user|
         sign_in(user)

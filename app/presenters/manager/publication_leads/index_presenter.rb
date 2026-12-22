@@ -15,7 +15,7 @@ class Manager::PublicationLeads::IndexPresenter
   end
 
   def leads
-    @leads ||= Manager::PublicationLeads::LeadPresenter.wrap(lead_page.leads)
+    @leads ||= Manager::PublicationLeads::LeadPresenter.wrap(lead_page.leads, reserve: reserve)
   end
 
   def tabs
