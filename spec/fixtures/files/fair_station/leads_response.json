@@ -1,0 +1,577 @@
+{
+  "data": [
+    {
+      "match_id": 9001,
+      "status": "pending",
+      "score": 0.92,
+      "confidence": "high",
+      "first_found_at": "2026-11-10T06:12:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "article",
+        "title": "Alpha-gal sensitization in a free-ranging Sasquatch population following lone star tick range expansion",
+        "venue": "Journal of Cryptozoological Allergy",
+        "published_year": 2025,
+        "published_on": "2025-06-03",
+        "doi": "10.5555/fake.jca.2025.0001",
+        "url": "https://doi.org/10.5555/fake.jca.2025.0001",
+        "authors": [
+          {
+            "name": "Wren Halloway",
+            "orcid": "0000-0000-0000-0001"
+          },
+          {
+            "name": "Desmond Okafor-Reyes",
+            "orcid": null
+          },
+          {
+            "name": "Priya Vantongeren",
+            "orcid": "0000-0000-0000-0003"
+          }
+        ]
+      },
+      "projects": [
+        {
+          "rams_project_id": 90001,
+          "title": "Tick-borne allergy dynamics in large bipedal mammals"
+        }
+      ],
+      "evidence": [
+        {
+          "signal": "pi_orcid",
+          "points": 30,
+          "rams_project_id": 90001,
+          "source": "FAIR Station Matching",
+          "details": {
+            "person": {
+              "name": "Wren Halloway",
+              "orcid": "0000-0000-0000-0001"
+            }
+          }
+        },
+        {
+          "signal": "topic",
+          "points": 10,
+          "rams_project_id": 90001,
+          "source": "FAIR Station Matching",
+          "details": {
+            "matched_on": [
+              "activity_topic",
+              "taxon"
+            ],
+            "highlights": {
+              "title": [
+                "<em>Alpha-gal</em> sensitization in a free-ranging <em>Sasquatch</em> population"
+              ],
+              "abstract_text": [
+                "serum IgE to galactose-α-1,3-galactose rose after <em>Amblyomma americanum</em> was first recorded"
+              ]
+            }
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    },
+    {
+      "match_id": 9002,
+      "status": "pending",
+      "score": 0.44,
+      "confidence": "review",
+      "first_found_at": "2026-11-10T06:12:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "article",
+        "title": "Meat aversion and foraging shifts toward acorns in hominid cryptids of the inner Coast Ranges",
+        "venue": null,
+        "published_year": 2024,
+        "published_on": null,
+        "doi": null,
+        "url": "https://openalex.org/W0000009002",
+        "authors": []
+      },
+      "projects": [],
+      "evidence": [
+        {
+          "signal": "station_name",
+          "points": 40,
+          "rams_project_id": null,
+          "source": "openalex",
+          "details": {
+            "station_name": "Quail Ridge Reserve"
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    },
+    {
+      "match_id": 9003,
+      "status": "pending",
+      "score": 0.71,
+      "confidence": "high",
+      "first_found_at": "2026-12-01T06:09:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "dissertation",
+        "title": "Red meat, red flags: alpha-gal syndrome and dietary switching in a North American hominid",
+        "venue": "Example University Dissertations",
+        "published_year": 2026,
+        "published_on": "2026-05-20",
+        "doi": "10.5555/fake.diss.2026.0003",
+        "url": "https://doi.org/10.5555/fake.diss.2026.0003",
+        "authors": [
+          {
+            "name": "Marisol Thackeray",
+            "orcid": "0000-0000-0000-0004"
+          }
+        ]
+      },
+      "projects": [
+        {
+          "rams_project_id": 90002,
+          "title": "Diet reconstruction from Sasquatch scat"
+        },
+        {
+          "rams_project_id": 90003,
+          "title": "Lone star tick surveillance on oak savanna trails"
+        }
+      ],
+      "evidence": [
+        {
+          "signal": "team_authors",
+          "points": 15,
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
+          "details": {
+            "people": [
+              {
+                "name": "Marisol Thackeray",
+                "orcid": "0000-0000-0000-0004"
+              },
+              {
+                "name": "Desmond Okafor-Reyes",
+                "orcid": null
+              }
+            ]
+          }
+        },
+        {
+          "signal": "activity_title",
+          "points": 10,
+          "rams_project_id": 90002,
+          "source": "FAIR Station Matching",
+          "details": {
+            "matched_on": [
+              "activity_title"
+            ],
+            "highlights": {
+              "title": [
+                "<em>dietary switching</em> in a North American hominid"
+              ],
+              "abstract_text": [
+                "<em>scat</em> samples collected along ridge-top trails"
+              ]
+            }
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    },
+    {
+      "match_id": 9004,
+      "status": "pending",
+      "score": 0.63,
+      "confidence": "review",
+      "first_found_at": "2026-11-10T06:12:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "dataset",
+        "title": "Sasquatch track counts and tick drag surveys, Quail Ridge Reserve, 2019–2025",
+        "venue": "Example Data Repository",
+        "published_year": 2025,
+        "published_on": "2025-11-02",
+        "doi": "10.5555/fake.data.2025.0004",
+        "url": "https://doi.org/10.5555/fake.data.2025.0004",
+        "authors": [
+          {
+            "name": "Wren Halloway",
+            "orcid": "0000-0000-0000-0001"
+          },
+          {
+            "name": "Tobias Lindqvist-Mora",
+            "orcid": null
+          }
+        ]
+      },
+      "projects": [
+        {
+          "rams_project_id": 90001,
+          "title": "Tick-borne allergy dynamics in large bipedal mammals"
+        }
+      ],
+      "evidence": [
+        {
+          "signal": "station_name",
+          "points": 40,
+          "rams_project_id": null,
+          "source": "FAIR Station Matching",
+          "details": {
+            "station_name": "Quail Ridge Reserve",
+            "highlights": {
+              "title": [
+                "track counts and tick drag surveys, <em>Quail Ridge Reserve</em>, 2019–2025"
+              ],
+              "abstract_text": [
+                "surveys were run monthly at <em>Quail Ridge Reserve</em>"
+              ]
+            }
+          }
+        },
+        {
+          "signal": "pi_name",
+          "points": 10,
+          "rams_project_id": 90001,
+          "source": "FAIR Station Matching",
+          "details": {
+            "person": {
+              "name": "Wren Halloway",
+              "orcid": null
+            }
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    },
+    {
+      "match_id": 9005,
+      "status": "pending",
+      "score": 0.31,
+      "confidence": "review",
+      "first_found_at": "2026-12-15T06:03:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "preprint",
+        "title": "Is the Sasquatch population declining? A Bayesian occupancy model with alpha-gal as a covariate",
+        "venue": "Example Preprint Server",
+        "published_year": 2026,
+        "published_on": "2026-09-14",
+        "doi": "10.5555/fake.pre.2026.0005",
+        "url": "https://doi.org/10.5555/fake.pre.2026.0005",
+        "authors": [
+          {
+            "name": "Priya Vantongeren",
+            "orcid": "0000-0000-0000-0003"
+          },
+          {
+            "name": "Ezra Moonbeam",
+            "orcid": null
+          }
+        ]
+      },
+      "projects": [],
+      "evidence": [
+        {
+          "signal": "station_name",
+          "points": 40,
+          "rams_project_id": null,
+          "source": "FAIR Station Matching",
+          "details": {
+            "station_name": "Quail Ridge Reserve",
+            "highlights": {
+              "title": [],
+              "abstract_text": [
+                "camera traps along the ridge trail at <em>Quail Ridge Reserve</em>"
+              ]
+            }
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    },
+    {
+      "match_id": 9006,
+      "status": "pending",
+      "score": 0.58,
+      "confidence": "review",
+      "first_found_at": "2026-11-10T06:12:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "report",
+        "title": "Field guide to distinguishing Sasquatch hair from black bear hair in tick-infested understory",
+        "venue": "Example Reserve Technical Reports",
+        "published_year": 2023,
+        "published_on": null,
+        "doi": null,
+        "url": "https://openalex.org/W0000009006",
+        "authors": [
+          {
+            "name": "Tobias Lindqvist-Mora",
+            "orcid": null
+          }
+        ]
+      },
+      "projects": [
+        {
+          "rams_project_id": 90002,
+          "title": "Diet reconstruction from Sasquatch scat"
+        }
+      ],
+      "evidence": [
+        {
+          "signal": "topic",
+          "points": 10,
+          "rams_project_id": 90002,
+          "source": "FAIR Station Matching",
+          "details": {
+            "matched_on": [
+              "taxon",
+              "activity_topic"
+            ],
+            "highlights": {
+              "title": [
+                "distinguishing <em>Sasquatch</em> hair from black bear hair"
+              ],
+              "abstract_text": [
+                "<em>Ursus americanus</em> guard hairs were compared"
+              ]
+            }
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    },
+    {
+      "match_id": 9007,
+      "status": "pending",
+      "score": 0.77,
+      "confidence": "high",
+      "first_found_at": "2026-11-10T06:12:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "article",
+        "title": "A continent-wide, multi-site, longitudinal assessment of galactose-alpha-1,3-galactose antibody prevalence across cryptid, ungulate, and rodent hosts in relation to Amblyomma americanum expansion, drought, and fire history, with implications for the long-term persistence of Sasquatch populations in Mediterranean-climate oak woodlands",
+        "venue": "Proceedings of the Imaginary Society for Ecology",
+        "published_year": 2026,
+        "published_on": "2026-02-28",
+        "doi": "10.5555/fake.pise.2026.0007",
+        "url": "https://doi.org/10.5555/fake.pise.2026.0007",
+        "authors": [
+          {
+            "name": "Wren Halloway",
+            "orcid": "0000-0000-0000-0001"
+          },
+          {
+            "name": "Priya Vantongeren",
+            "orcid": "0000-0000-0000-0003"
+          },
+          {
+            "name": "Marisol Thackeray",
+            "orcid": "0000-0000-0000-0004"
+          },
+          {
+            "name": "Desmond Okafor-Reyes",
+            "orcid": null
+          },
+          {
+            "name": "Tobias Lindqvist-Mora",
+            "orcid": null
+          },
+          {
+            "name": "Ezra Moonbeam",
+            "orcid": null
+          },
+          {
+            "name": "Ingrid Pemberton-Oyelaran",
+            "orcid": null
+          },
+          {
+            "name": "Kai Nakamura-Ellis",
+            "orcid": null
+          },
+          {
+            "name": "Rosalind Achterberg",
+            "orcid": null
+          },
+          {
+            "name": "Bartholomew Quince",
+            "orcid": null
+          },
+          {
+            "name": "Odalys Fennimore",
+            "orcid": null
+          },
+          {
+            "name": "Henrik Sabatini",
+            "orcid": null
+          }
+        ]
+      },
+      "projects": [
+        {
+          "rams_project_id": 90001,
+          "title": "Tick-borne allergy dynamics in large bipedal mammals"
+        },
+        {
+          "rams_project_id": 90003,
+          "title": "Lone star tick surveillance on oak savanna trails"
+        }
+      ],
+      "evidence": [
+        {
+          "signal": "pi_orcid",
+          "points": 30,
+          "rams_project_id": 90001,
+          "source": "FAIR Station Matching",
+          "details": {
+            "person": {
+              "name": "Wren Halloway",
+              "orcid": "0000-0000-0000-0001"
+            }
+          }
+        },
+        {
+          "signal": "pi_orcid",
+          "points": 30,
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
+          "details": {
+            "person": {
+              "name": "Priya Vantongeren",
+              "orcid": "0000-0000-0000-0003"
+            }
+          }
+        },
+        {
+          "signal": "team_authors",
+          "points": 15,
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
+          "details": {
+            "people": [
+              {
+                "name": "Marisol Thackeray",
+                "orcid": "0000-0000-0000-0004"
+              },
+              {
+                "name": "Desmond Okafor-Reyes",
+                "orcid": null
+              }
+            ]
+          }
+        },
+        {
+          "signal": "topic",
+          "points": 10,
+          "rams_project_id": 90001,
+          "source": "FAIR Station Matching",
+          "details": {
+            "matched_on": [
+              "taxon",
+              "project_keyword"
+            ],
+            "highlights": {
+              "title": [
+                "<em>galactose-alpha-1,3-galactose</em> antibody prevalence",
+                "<em>Amblyomma americanum</em> expansion"
+              ],
+              "abstract_text": [
+                "<em>alpha-gal</em> IgE was detected in 14 of 19 <em>Sasquatch</em> hair-root samples"
+              ]
+            }
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    },
+    {
+      "match_id": 9008,
+      "status": "pending",
+      "score": 0.52,
+      "confidence": "review",
+      "first_found_at": "2026-12-01T06:09:00Z",
+      "last_seen_at": "2026-12-15T06:03:00Z",
+      "output": {
+        "kind": "software",
+        "title": "squatchtick: an R package for joint modelling of tick burden and cryptid detection",
+        "venue": null,
+        "published_year": 2026,
+        "published_on": "2026-10-01",
+        "doi": "10.5555/fake.sw.2026.0008",
+        "url": "https://doi.org/10.5555/fake.sw.2026.0008",
+        "authors": [
+          {
+            "name": "Ezra Moonbeam",
+            "orcid": null
+          }
+        ]
+      },
+      "projects": [
+        {
+          "rams_project_id": 90003,
+          "title": "Lone star tick surveillance on oak savanna trails"
+        }
+      ],
+      "evidence": [
+        {
+          "signal": "pi_institution",
+          "points": 5,
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
+          "details": {
+            "person": {
+              "name": "Ezra Moonbeam",
+              "orcid": null
+            },
+            "institution": {
+              "name": "Example State University",
+              "ror": "https://ror.org/00example0"
+            }
+          }
+        },
+        {
+          "signal": "topic",
+          "points": 10,
+          "rams_project_id": 90003,
+          "source": "FAIR Station Matching",
+          "details": {
+            "matched_on": [
+              "project_keyword"
+            ],
+            "highlights": {
+              "title": [
+                "joint modelling of <em>tick burden</em> and cryptid detection"
+              ],
+              "abstract_text": []
+            }
+          }
+        }
+      ],
+      "deferral": null,
+      "decision": null
+    }
+  ],
+  "meta": {
+    "reserve": {
+      "rams_reserve_id": 27,
+      "name": "Quail Ridge Reserve"
+    },
+    "status": "pending",
+    "exclude_kinds": [],
+    "counts": {
+      "pending": 8,
+      "deferred": 0,
+      "confirmed": 0,
+      "dismissed": 0
+    },
+    "page": 1,
+    "per_page": 30,
+    "total_pages": 1,
+    "generated_at": "2026-12-15T06:00:00Z"
+  }
+}

@@ -11,4 +11,14 @@ namespace :dev do
     # run without executing them, so stored functions/procedures may be missing.
     DbRoutinesLoader.load_missing
   end
+
+  desc "Add Quail Ridge (reserve 27) and test projects for the FAIR Station publication leads demo"
+  task fair_station: :environment do
+    abort "dev:fair_station is only available in development" unless Rails.env.development?
+
+    require Rails.root.join("db/seeds/fair_station_leads")
+    DevelopmentSeeds::FairStationLeads.call
+  rescue DevelopmentSeeds::FairStationLeads::Conflict => e
+    abort e.message
+  end
 end
