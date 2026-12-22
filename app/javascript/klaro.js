@@ -23,7 +23,9 @@ const setupKlaro = () => {
         privacyPolicyUrl,
         consentNotice: {
           description:
-            `<h1>Cookie Settings</h1>` +
+            // Klaro labels the banner with #id-cookie-title but only renders that element
+            // when showNoticeTitle is on, so the heading carries the id instead.
+            `<h1 id="id-cookie-title">Cookie Settings</h1>` +
             `<p>RAMS uses cookies that are necessary for the operation of the service and, with your consent, optional analytics cookies.</p>` +
             `<p>RAMS uses Matomo analytics to help us understand how the service is used and to improve its functionality, performance, and user experience. ` +
             `<a href="${privacyPolicyUrl}" target="_blank" rel="noopener">Our Privacy Statement</a> includes more details about the cookies we use and how we protect your privacy.</p>`
