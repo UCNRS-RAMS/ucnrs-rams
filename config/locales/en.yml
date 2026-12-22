@@ -221,7 +221,7 @@ en:
       visit_form_output_date: "%Y-%m-%d"
       project_visit_start_date: "%b %d, %Y"
       user_visit_date: "%m/%d/%Y"
-      publication_lead: "%-d %b %Y"
+      publication_lead: "%b %d, %Y"
       date_range:
         month_name: "%b"
         month_in_digit: "%m"
