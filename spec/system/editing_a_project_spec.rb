@@ -116,7 +116,7 @@ RSpec.describe "Editing a project", type: :system, js: true do
 
       flow.edit_team_member("First Last")
       flow.remove_team_member
-      expect(flow).to have_no_team_member("Another User")
+      expect(flow).to have_no_team_member("First Last")
 
       flow.enter_name_into_autocomplete("Anot")
       expect(flow).to be_showing_autocomplete_with_option("Another User - MIT - 1x3@456.test")
