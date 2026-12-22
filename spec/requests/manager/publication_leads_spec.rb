@@ -182,6 +182,19 @@ RSpec.describe "Manager publication leads", type: :request do
       expect(decided.at_css("a")["href"]).to eq(manager_reserve_project_path(reserve, project))
     end
 
+    it "says when the confirmed project is no longer at the reserve" do
+      reviewer = personnel_at(reserve, reviewer: true)
+      fair_station.decide(match_id: 9001, reserve_id: reserve.id, status: "confirmed", user: reviewer,
+        project_id: 12345)
+      sign_in(reviewer)
+
+      get manager_reserve_publication_leads_path(reserve, status: "confirmed")
+
+      decided = card(9001).at_css(".lead-card-decided")
+      expect(decided.text.squish).to end_with("· Project #12345 (no longer at this reserve)")
+      expect(decided.css("a")).to be_empty
+    end
+
     it "shows a dismissed lead with who dismissed it and why" do
       reviewer = personnel_at(reserve, reviewer: true)
       fair_station.decide(match_id: 9002, reserve_id: reserve.id, status: "dismissed", user: reviewer,
