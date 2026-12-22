@@ -23,14 +23,14 @@ RSpec.describe PublicationLeads::KindGroups do
   end
 
   it "expands a reserve's hidden groups into FAIR Station kinds" do
-    reserve = Reserve.new(publication_lead_excluded_kinds: %w[articles software])
+    reserve = Reserve.new(publication_lead_hidden_groups: %w[articles software])
 
     expect(described_class.shown_at(reserve)).to eq(%w[books theses datasets reports other])
     expect(described_class.excluded_kinds_at(reserve)).to eq(%w[article preprint conference_paper software])
   end
 
   it "ignores a stored group that no longer exists" do
-    reserve = Reserve.new(publication_lead_excluded_kinds: %w[posters software])
+    reserve = Reserve.new(publication_lead_hidden_groups: %w[posters software])
 
     expect(described_class.excluded_kinds_at(reserve)).to eq(%w[software])
   end
