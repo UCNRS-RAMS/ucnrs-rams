@@ -1,0 +1,43 @@
+<% content_for(:title) { t(".title") } %>
+
+<section class="content">
+  <%= render partial: 'manager/reserve_info/header' %>
+  <div>
+    <section class="reserve-info-menu">
+      <%= render partial: 'manager/reserve_info/menu' %>
+    </section>
+    <section class="reserve-info">
+      <header><%= t(".title") %></header>
+      <section class="reserve-info-subsection">
+        <%= form_with model: @form,
+          scope: :publication_lead_settings_form,
+          url: manager_reserve_reserve_info_publications_path(current_reserve),
+          method: :patch do |form| %>
+          <%= tag.fieldset disabled: !can_edit?, class: "publication-types", aria: { describedby: "publication_types_help" } do %>
+            <legend><%= t(".types") %></legend>
+            <p id="publication_types_help"><%= t(".help") %></p>
+            <% if @form.errors.any? %>
+              <ul class="publication-types-errors" role="alert">
+                <% @form.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            <% end %>
+            <%= form.collection_check_boxes :kind_groups, PublicationLeads::KindGroups::KEYS, :itself,
+              ->(key) { t("manager.publication_leads.kind_groups.#{key}") } do |box| %>
+              <div class="publication-types-choice">
+                <%= box.check_box %>
+                <%= box.label %>
+              </div>
+            <% end %>
+          <% end %>
+          <% if can_edit? %>
+            <%= form.button t(".save_changes") %>
+          <% else %>
+            <p><%= t(".administrators_only") %></p>
+          <% end %>
+        <% end %>
+      </section>
+    </section>
+  </div>
+</section>

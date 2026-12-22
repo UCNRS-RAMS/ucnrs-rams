@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_205555) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_173059) do
   create_table "Equipment", id: :integer, charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "reserve_id", null: false
     t.integer "project_id", null: false
@@ -933,6 +933,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_205555) do
     t.boolean "amenity_for_visit_message_enabled", default: false, null: false
     t.text "amenity_for_visit_message"
     t.boolean "leads_enabled", default: false, null: false, comment: "Shows FAIR Station publication leads on Annual Report Part 5"
+    t.json "publication_lead_hidden_groups", default: -> { "(json_array())" }, null: false, comment: "Groups of output types this reserve doesn't review as publication leads (PublicationLeads::KindGroups)"
     t.index ["managing_campus_id", "name"], name: "ManagingCampus"
     t.index ["name"], name: "Name"
   end

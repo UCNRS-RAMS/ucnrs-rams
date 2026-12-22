@@ -7,6 +7,8 @@ class Reserve < ApplicationRecord
   has_rich_text :rules_and_regulations
   has_rich_text :directions
 
+  attribute :publication_lead_hidden_groups, default: -> { [] }
+
   mount_uploader :logo, Reserve::LogoUploader
   mount_uploader :listing_photo, Reserve::PhotoUploader
   mount_uploader :large_hero_photo, Reserve::PhotoUploader

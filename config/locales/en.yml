@@ -115,6 +115,10 @@ en:
         must_select_at_least_one: must select at least one
         blank: required
       models:
+        publication_lead_settings_form:
+          attributes:
+            base:
+              no_kind_groups: Choose at least one type.
         publication_lead_confirm_form:
           attributes:
             project_choice:
@@ -1624,6 +1628,14 @@ en:
         report: Report
         software: Software
         other: Other
+      kind_groups:
+        articles: Articles and preprints
+        books: Books and chapters
+        theses: Theses and dissertations
+        datasets: Datasets
+        reports: Reports
+        software: Software
+        other: Everything else
       dismiss_reasons:
         not_this_reserve: Not at this reserve
         duplicate: Duplicate
@@ -1704,7 +1716,7 @@ en:
         confirmed: Confirmed. FAIR Station will add it to Zotero.
         dismissed: Dismissed.
         reason_saved: Thanks. Reason saved.
-        restored: Restored. It will show in To review if it's still among the top 30 leads.
+        restored: Restored. It will show in To review if it's still among the top 30 leads of the types you review.
         already_decided: Already decided by %{name}.
         not_found: That lead isn't in FAIR Station any more.
         unavailable: Couldn't reach FAIR Station. Your decision wasn't saved. Try again.
@@ -2600,7 +2612,19 @@ en:
         permits: Permits
         reserve_questions: Reserve Questions
         staff_and_notifications: Staff & Notifications
+        publications: Publications
         reserve_addendums: More Information
+      publications:
+        edit:
+          title: Publications
+          types: Types to review
+          help: >-
+            FAIR Station suggests these types on Part 5 of the annual report, for everyone at the reserve.
+            Anything already confirmed or dismissed isn't affected.
+          save_changes: Save Changes
+          administrators_only: An Administrator at the reserve can change these.
+        update:
+          saved: Saved the types to review.
       reserve_tags:
         create:
           reserve_tags_updated: Reserve Tags Updated
