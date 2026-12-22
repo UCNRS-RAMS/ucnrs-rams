@@ -37,6 +37,8 @@
           </ul>
         <% end %>
 
+        <p class="publication-lead-modal-help"><%= t("manager.publication_leads.confirmation.why_link") %></p>
+
         <fieldset class="form-group publication-lead-confirm-projects">
           <legend class="visually-hidden"><%= t("manager.publication_leads.confirmation.link_to_project") %></legend>
           <% if @form.eligible_projects.suggested.any? %>

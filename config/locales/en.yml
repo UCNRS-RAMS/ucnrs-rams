@@ -1687,6 +1687,7 @@ en:
       confirmation:
         title: Confirm this output came from research at %{reserve}
         accessible_description: Choose the project this publication came from, then confirm.
+        why_link: Linking to a project helps demonstrate your reserve's research contributions and supports reporting and funding efforts.
         link_to_project: Link to a RAMS project
         suggested: Link to a RAMS project suggested by FAIR Station
         view_project: View project
