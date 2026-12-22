@@ -57,6 +57,11 @@ Rails.application.configure do
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 
+  # Keep Matomo off in tests even when MATOMO_ENABLED is set (as in some local
+  # .env.docker files), so the cookie banner doesn't get in the way of system
+  # specs and local runs match CI. Specs that need Matomo turn it on themselves.
+  config.x.matomo_enabled = false
+
   # Raises error for missing translations.
   config.i18n.raise_on_missing_translations = true
 
