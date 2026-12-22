@@ -27,6 +27,8 @@ class Manager::ReserveInfo::PublicationsController < Manager::ApplicationControl
 
   private
 
+  # Mirrors the is_administrator! guard on update, so the page can grey out
+  # the form for staff who can view it but not change it.
   def can_edit?
     super_admin? || current_reserve.personnel.role(current_user) == "Administrator"
   end
