@@ -57,7 +57,7 @@ Until FAIR Station's API exists, RAMS uses a fake client. It serves `spec/fixtur
 | D8 | **RAMS shows exactly what FAIR Station returns.** FAIR Station applies the cap of **30 pending per reserve**, the minimum score, and the Zotero exclusion. To review is always the **current** top 30: a lead nobody acts on can drop out when stronger ones arrive. A lead someone wants to keep should be deferred (D15). |
 | D9 | Duplicate leads for works without a DOI are accepted in the pilot; managers dismiss them as `duplicate`. |
 | D10 | **FAIR Station owns all lead and decision data.** RAMS reads leads and writes decisions through FAIR Station's API, and doesn't cache or copy them. |
-| D11 | RAMS stores only: `reserves.leads_enabled` and `reserves.publication_lead_excluded_kinds` (D14); `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`; and `Log` rows for decisions. FAIR Station keeps track of which leads have been emailed (`notified_at`, §5.5). |
+| D11 | RAMS stores only: `reserves.leads_enabled` and `reserves.publication_lead_hidden_groups` (D14); `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`; and `Log` rows for decisions. FAIR Station keeps track of which leads have been emailed (`notified_at`, §5.5). |
 | D12 | If FAIR Station is down or slow, Part 5 shows "Couldn't load publication leads. Try again later." The sign-off strip and the Zotero section still work. |
 | D13 | **The new-leads email is in v1.** It follows the existing pattern (a `ManagerMailer` email and a `receive_*_email` flag). A RAMS rake task, run **monthly** by the scheduler on the production server, asks FAIR Station for leads nobody has been emailed about, emails each reserve's opted-in staff, then tells FAIR Station they were emailed (§5.5, §5.6, §10). |
 | D14 | **Each reserve chooses which kinds of output it sees** (articles, books, theses, datasets…). The setting is stored in RAMS on `reserves`, so it applies to everyone at the reserve and persists between visits. RAMS sends it with every leads request, and **FAIR Station filters before the cap**, so the 30 are all kinds the reserve wants. It's set in **Reserve Info → Publications**, not on Part 5 (21 Dec 2026), and like the rest of Reserve Info, **only Administrators at the reserve and super admins can change it**. All kinds are shown by default. |
@@ -269,7 +269,7 @@ Request: `{ "match_ids": [9001, 9003, 9007] }`
 | Table | Column | Default | Purpose |
 |---|---|---|---|
 | `reserves` | `leads_enabled` boolean | false | Pilot switch (Quail Ridge on) |
-| `reserves` | `publication_lead_excluded_kinds` json | `[]` (show everything) | D14. Stores **group keys** from §9.6 (e.g. `["software", "other"]`), not FAIR Station kinds |
+| `reserves` | `publication_lead_hidden_groups` json | `[]` (show everything) | D14. Stores **group keys** from §9.6 (e.g. `["software", "other"]`), not FAIR Station kinds |
 | `reserve_personnel` | `review_publication_leads` boolean | false; backfill true for Administrators | D4 |
 | `reserve_personnel` | `receive_publication_leads_email` boolean | false; backfill true for Administrators | D13 |
 | `logs` (existing) | one row per decision | – | Audit trail, not shown in the UI (§11) |
@@ -278,7 +278,7 @@ Backfill (in the migration): `UPDATE reserve_personnel SET review_publication_le
 
 **Nothing else.** No lead table, no cache of lead data, no decision copies.
 
-The first migration (`20261218205555_add_publication_leads_to_reserves_and_personnel.rb`, part of the demo slice in §14.1) adds only `reserves.leads_enabled` and `reserve_personnel.review_publication_leads`, with the Administrator backfill for the review flag. `publication_lead_excluded_kinds` has its own migration (`20261221173059_add_publication_lead_excluded_kinds_to_reserves.rb`), and `receive_publication_leads_email` will come in its own with the email step.
+The first migration (`20261218205555_add_publication_leads_to_reserves_and_personnel.rb`, part of the demo slice in §14.1) adds only `reserves.leads_enabled` and `reserve_personnel.review_publication_leads`, with the Administrator backfill for the review flag. `publication_lead_hidden_groups` has its own migration (`20261221173059_add_publication_lead_hidden_groups_to_reserves.rb`), and `receive_publication_leads_email` will come in its own with the email step.
 
 ## 7. FAIR Station client in RAMS
 
@@ -471,7 +471,7 @@ Reserve Info has a **Publications** page, in the menu below "Staff & Notificatio
 | `software` | Software | software |
 | `other` | Everything else | audio_visual, event, image, interactive_resource, other, output_management_plan, peer_review, physical_object, sound, standard |
 
-- The groups live in one place, `PublicationLeads::KindGroups`. RAMS stores **unchecked group keys** in `reserves.publication_lead_excluded_kinds`, and expands them into FAIR Station kinds for `exclude_kinds[]`.
+- The groups live in one place, `PublicationLeads::KindGroups`. RAMS stores **unchecked group keys** in `reserves.publication_lead_hidden_groups`, and expands them into FAIR Station kinds for `exclude_kinds[]`.
 - Storing what's **excluded** means anything new defaults to shown. FAIR Station maps unknown kinds to `other`, so a new kind falls under "Everything else".
 - At least one group must stay checked ("Choose at least one type." otherwise).
 - Saving PATCHes `/manager/reserves/:reserve_id/reserve_info/publications` and returns to the page. The next time Part 5 loads its leads:
@@ -668,9 +668,9 @@ The PR title uses the Conventional Commit format, e.g. `feat(leads): FAIR Statio
 
 One commit per item, in this order.
 
-**Demo slice (built first, 18 Dec 2026):** the first seven items below, so Quail Ridge can try reviewing leads locally before the rest is built. Defer and the email wait until they've seen it. The output kinds setting was going to wait too, but was added on 21 Dec 2026 because reserves differ in what they want to review. The demo slice leaves out of its items: the `publication_lead_excluded_kinds` and `receive_publication_leads_email` columns, the client's `new_leads`/`mark_notified`, and the Deferred tab (hidden until defer lands). Restore needs the review flag for now; when defer lands, sending a lead back from Deferred is open to everyone (D15).
+**Demo slice (built first, 18 Dec 2026):** the first seven items below, so Quail Ridge can try reviewing leads locally before the rest is built. Defer and the email wait until they've seen it. The output kinds setting was going to wait too, but was added on 21 Dec 2026 because reserves differ in what they want to review. The demo slice leaves out of its items: the `publication_lead_hidden_groups` and `receive_publication_leads_email` columns, the client's `new_leads`/`mark_notified`, and the Deferred tab (hidden until defer lands). Restore needs the review flag for now; when defer lands, sending a lead back from Deferred is open to everyone (D15).
 
-- [x] **Storage** (so far: everything but `receive_publication_leads_email`)**:** migration for `reserves.leads_enabled` and `publication_lead_excluded_kinds`, plus `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`, with the Administrator backfill. `ReservePersonnelForm` sets both flags for new Administrators. Add the review checkbox next to Role in the staff edit form, and the email flag to the Staff and Notifications table and form like the current email flags (§6, D4).
+- [x] **Storage** (so far: everything but `receive_publication_leads_email`)**:** migration for `reserves.leads_enabled` and `publication_lead_hidden_groups`, plus `reserve_personnel.review_publication_leads` and `receive_publication_leads_email`, with the Administrator backfill. `ReservePersonnelForm` sets both flags for new Administrators. Add the review checkbox next to Role in the staff edit form, and the email flag to the Staff and Notifications table and form like the current email flags (§6, D4).
 - [x] **Client** (demo slice: without `new_leads`/`mark_notified`)**:** the `FairStation::Client` interface, `Lead`/`LeadPage`, the errors, `FakeClient` (fixture, `tmp/` decisions file in development, in-memory store in tests), `UnavailableClient`, and the environment selection (§4, §7). Fixture: `spec/fixtures/files/fair_station/leads_response.json`.
 - [x] **Dev setup:** the `dev:fair_station` rake task and its spec (§16), so every later step can be checked in the browser.
 - [x] **Part 5:** give the UCOP sign-off its own strip, add the lazy `publication_leads` frame with tabs, counts, error state and empty states, and the collapsible Zotero section (§9.1).

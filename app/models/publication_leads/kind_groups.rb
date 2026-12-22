@@ -20,11 +20,11 @@ module PublicationLeads
     KEYS = GROUPS.keys.freeze
 
     def self.shown_at(reserve)
-      KEYS - reserve.publication_lead_excluded_kinds
+      KEYS - reserve.publication_lead_hidden_groups
     end
 
     def self.excluded_kinds_at(reserve)
-      GROUPS.slice(*reserve.publication_lead_excluded_kinds).values.flatten
+      GROUPS.slice(*reserve.publication_lead_hidden_groups).values.flatten
     end
   end
 end
