@@ -268,6 +268,17 @@ RSpec.describe "Manager publication leads", type: :request do
       expect(modal.at_css("textarea")).to be_nil
     end
 
+    it "says why linking a project matters, before the project choices" do
+      sign_in(personnel_at(reserve, reviewer: true))
+
+      get new_manager_reserve_publication_lead_confirmation_path(reserve, 9001)
+
+      help = Nokogiri::HTML(response.body).at_xpath(
+        "//p[contains(., 'Linking to a project helps demonstrate')]/following::fieldset",
+      )
+      expect(help).to be_present
+    end
+
     it "links the OpenAlex record when the publication has no DOI" do
       sign_in(personnel_at(reserve, reviewer: true))
 
