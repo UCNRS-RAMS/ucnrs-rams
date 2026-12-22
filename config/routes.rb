@@ -184,6 +184,8 @@ Rails.application.routes.draw do
         get "report_part_9", on: :member
       end
 
+      resources :publication_leads, only: [:index]
+
       namespace :reserve_info do
         resource :reserve_tags, only: [:create, :new]
         resource :reserve_details, only: [:edit, :update]

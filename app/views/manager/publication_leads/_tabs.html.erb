@@ -1,0 +1,12 @@
+<nav id="publication_leads_tabs" class="publication-leads-tabs" aria-label="<%= t("manager.publication_leads.tabs_label") %>">
+  <ul>
+    <% presenter.tabs.each do |tab| %>
+      <li>
+        <%= link_to tab.label,
+          manager_reserve_publication_leads_path(presenter.reserve, status: tab.status),
+          class: class_names("publication-leads-tab", active: tab.current),
+          aria: { current: tab.current ? "page" : nil } %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

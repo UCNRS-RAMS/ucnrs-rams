@@ -221,6 +221,7 @@ en:
       visit_form_output_date: "%Y-%m-%d"
       project_visit_start_date: "%b %d, %Y"
       user_visit_date: "%m/%d/%Y"
+      publication_lead: "%b %d, %Y"
       date_range:
         month_name: "%b"
         month_in_digit: "%m"
@@ -1589,6 +1590,75 @@ en:
           visit_number: "Visit #"
     not_a_manager: You are not a manager
     not_a_manager_of_reserve: You are not a manager of the reserve.
+    publication_leads:
+      badge:
+        strong: Strong match
+        possible: Possible match
+      tabs:
+        pending: To review (%{count})
+        confirmed: Confirmed (%{count})
+        dismissed: Dismissed (%{count})
+      tabs_label: Publication leads
+      empty:
+        pending: No leads to review. FAIR Station will add new ones as it finds them.
+        confirmed: Nothing confirmed yet.
+        dismissed: Nothing dismissed.
+      kinds:
+        article: Article
+        preprint: Preprint
+        conference_paper: Conference paper
+        book: Book
+        book_chapter: Book chapter
+        dissertation: Thesis or dissertation
+        dataset: Dataset
+        report: Report
+        software: Software
+        other: Other
+      dismiss_reasons:
+        not_this_reserve: Not at this reserve
+        duplicate: Duplicate
+        not_research_output: Not research output
+        other: Other
+      signals:
+        station_name: "%{station_name} is named in this work"
+        pi_orcid: Written by your project PI, %{name} (matched by ORCID)
+        team_authors: "Two or more authors are on your project team: %{names}"
+        pi_name: An author's name matches your project PI, %{name}
+        activity_title: Title or abstract matches your project's title
+        topic: Title or abstract matches your project's topics, taxa or keywords
+        pi_institution: An author's name and institution match your project PI
+        unknown: Matched by FAIR Station
+      evidence:
+        in_title: In title
+        in_abstract: In abstract
+        award: "Award: %{id} (%{funder})"
+        source: "Source: %{source}"
+        ror: ROR
+      card:
+        doi: "doi: %{doi}"
+        view_openalex: View OpenAlex record
+        opens_in_new_tab: (opens in a new tab)
+        orcid: ORCID
+        orcid_record: record for %{name} (opens in a new tab)
+        more: "+%{count} more"
+        reserve_level: Reserve-level match
+        project: "Project:"
+        project_not_at_reserve: "Project #%{id} (no longer at this reserve)"
+        possible_projects:
+          one: "Possible RAMS project:"
+          other: "Possible RAMS projects:"
+        no_project_record: Matched to the reserve, but not to a project record
+        first_found: First found by FAIR Station on %{date}
+        show_evidence: Show evidence
+        all_authors: "All authors:"
+        confirmed_by: Confirmed by %{name} on %{date}
+        dismissed_by: Dismissed by %{name} on %{date}
+        someone: someone
+      unavailable: Couldn't load publication leads. Try again later.
+      retry: Retry
+      previous_page: Previous
+      next_page: Next
+      page_of: Page %{page} of %{total}
     not_editable: Visit is not editable after due date
     update_message: Updates were successfully made.
     not_authorize: You are not authorize to do that
@@ -2391,6 +2461,11 @@ en:
         step_6: >-
           Do not wait until September to update your Zotero library - better to
           do it throughout the year!
+        leads_intro: >-
+          FAIR Station searches different research sources for works that may be
+          based on field work at %{reserve}.
+        loading_leads: Loading publication leads…
+        zotero_access: Know of a publication that isn't here? How to access Zotero
       report_part_6:
         part_6_narrative: Part 6. Narrative
         report_has_been_reviewed: This page of the report has been reviewed and is ready for UCOP.
