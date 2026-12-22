@@ -113,10 +113,16 @@ class Manager::PublicationLeads::LeadPresenter
   end
 
   # The project a confirmed lead was linked to, or nil when it was confirmed
-  # for the reserve as a whole.
+  # for the reserve as a whole. A project deleted since, or with no visit at
+  # this reserve any more, is named by its number and not linked.
   def confirmed_project
     id = decision&.rams_project_id
-    LinkedProject.new(id: id, title: rams_project_titles.fetch(id, "##{id}"), in_rams: rams_project_titles.key?(id)) if id
+    return if id.nil?
+
+    title = rams_project_titles.fetch(id) do
+      I18n.t("manager.publication_leads.card.project_not_at_reserve", id: id)
+    end
+    LinkedProject.new(id: id, title: title, in_rams: rams_project_titles.key?(id))
   end
 
   def dismiss_reason

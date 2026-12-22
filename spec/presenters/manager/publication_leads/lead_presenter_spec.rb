@@ -134,10 +134,12 @@ RSpec.describe Manager::PublicationLeads::LeadPresenter do
       expect(lead.confirmed_project).to have_attributes(id: project.id, title: "Tick survey", in_rams: true)
     end
 
-    it "shows the project number, unlinked, when the project isn't at the reserve any more" do
+    it "names the project by its number, unlinked, when it isn't at the reserve any more" do
       lead = present(lead_with(decision(rams_project_id: 12345)))
 
-      expect(lead.confirmed_project).to have_attributes(id: 12345, title: "#12345", in_rams: false)
+      expect(lead.confirmed_project).to have_attributes(
+        id: 12345, title: "Project #12345 (no longer at this reserve)", in_rams: false,
+      )
     end
 
     it "has no project when the lead was confirmed for the reserve as a whole" do

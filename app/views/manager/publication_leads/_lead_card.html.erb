@@ -41,7 +41,7 @@
     <p class="lead-card-decided">
       <%= lead.decided_line %>
       <% if lead.confirmed_project %>
-        · <%= t("manager.publication_leads.card.project") %> <%= publication_lead_project(lead.confirmed_project) %>
+        · <% if lead.confirmed_project.in_rams %><%= t("manager.publication_leads.card.project") %> <% end %><%= publication_lead_project(lead.confirmed_project) %>
       <% elsif tab == "confirmed" %>
         · <%= t("manager.publication_leads.card.reserve_level") %>
       <% elsif lead.dismiss_reason %>
