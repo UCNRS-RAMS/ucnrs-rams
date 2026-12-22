@@ -1,0 +1,38 @@
+<div id="<%= lead.dom_id %>" class="lead-card lead-card--dismissed">
+  <p>
+    <strong><%= t("manager.publication_leads.dismissed_panel.dismissed") %></strong>
+    <cite><%= lead.title.truncate(140) %></cite>
+  </p>
+  <div class="lead-dismissed-actions">
+    <% if lead.decision&.dismiss_reason.present? %>
+      <p><%= t("manager.publication_leads.dismissed_panel.reason_saved",
+        reason: t("manager.publication_leads.dismiss_reasons.#{lead.decision.dismiss_reason}")) %></p>
+    <% else %>
+      <div class="lead-dismiss-reasons" role="group" aria-labelledby="<%= lead.dom_id %>_why">
+        <span id="<%= lead.dom_id %>_why"><%= t("manager.publication_leads.dismissed_panel.why") %></span>
+        <% %w[not_this_reserve duplicate not_research_output].each do |reason| %>
+          <%= button_to t("manager.publication_leads.dismiss_reasons.#{reason}"),
+            manager_reserve_publication_lead_dismissal_path(current_reserve, lead.match_id),
+            method: :patch,
+            params: { dismiss_reason: reason, tab: tab },
+            class: "lead-action" %>
+        <% end %>
+        <details class="lead-dismiss-other">
+          <summary class="lead-action"><%= t("manager.publication_leads.dismissed_panel.other") %></summary>
+          <%= form_with url: manager_reserve_publication_lead_dismissal_path(current_reserve, lead.match_id),
+            method: :patch do |form| %>
+            <%= hidden_field_tag :dismiss_reason, "other", id: nil %>
+            <%= hidden_field_tag :tab, tab, id: nil %>
+            <%= form.label :note, t("manager.publication_leads.dismissed_panel.note_label"), for: "#{lead.dom_id}_note" %>
+            <%= form.text_field :note, id: "#{lead.dom_id}_note", required: true, class: "form-input" %>
+            <%= form.button t("manager.publication_leads.dismissed_panel.save"), class: "lead-action" %>
+          <% end %>
+        </details>
+      </div>
+    <% end %>
+    <%= button_to t("manager.publication_leads.dismissed_panel.undo"),
+      manager_reserve_publication_lead_restoration_path(current_reserve, lead.match_id),
+      params: { tab: tab },
+      class: "lead-action" %>
+  </div>
+</div>

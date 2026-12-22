@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "modal-content", partial: "modals/empty" %>
+<%= turbo_stream.remove @lead.dom_id %>
+<%= render "manager/publication_leads/after_decision", formats: [:html], presenter: @presenter, update_empty_list: true %>

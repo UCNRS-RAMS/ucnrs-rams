@@ -184,6 +184,15 @@ Rails.application.routes.draw do
         get "report_part_9", on: :member
       end
 
+      resources :publication_leads, only: [:index], param: :match_id do
+        get :project_options, on: :collection
+        scope module: :publication_leads do
+          resource :confirmation, only: [:new, :create]
+          resource :dismissal, only: [:create, :update]
+          resource :restoration, only: [:create]
+        end
+      end
+
       namespace :reserve_info do
         resource :reserve_tags, only: [:create, :new]
         resource :reserve_details, only: [:edit, :update]
@@ -200,6 +209,7 @@ Rails.application.routes.draw do
         resources :permits, only: [:index, :edit, :update]
         resources :reserve_questions, only: [:index, :new, :create, :edit, :update]
         resources :staff_and_notifications
+        resource :publications, only: [:edit, :update]
         resources :reserve_addendums
       end
 

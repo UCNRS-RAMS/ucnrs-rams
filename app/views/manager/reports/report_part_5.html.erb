@@ -6,11 +6,40 @@
     </section>
     <section class="report">
       <header><%= t(".part_5_publications") %></header>
-      <div class="fiscal-year-select">
-        <%= render partial: 'fiscal_year_select', locals: { presenter: @presenter } %>
-      </div>
-      <%= form_with model: @presenter.form, url: manager_reserve_report_path, method: :patch do |form| %>
-        <div class="direction" >
+      <% if @presenter.leads_enabled? %>
+        <div class="publication-leads-intro">
+          <p><%= t(".leads_intro", reserve: @presenter.reserve_name) %></p>
+          <p><%= t(".leads_intro_confirm") %></p>
+        </div>
+        <%# Leads aren't tied to a report year: Part 5 shows the reserve's current leads whichever fiscal year is open, and signing off a year means the leads available then were worked through. %>
+        <%# Permanent, so changing the fiscal year or signing off keeps the loaded leads. The id names the reserve, so switching reserves loads that reserve's leads. %>
+        <%= tag.div id: "publication_leads_reserve_#{current_reserve.id}", data: { turbo_permanent: true } do %>
+          <%= turbo_frame_tag "publication_leads",
+            src: manager_reserve_publication_leads_path(current_reserve),
+            loading: :lazy,
+            class: "publication-leads" do %>
+            <p class="publication-leads-loading"><%= t(".loading_leads") %></p>
+          <% end %>
+        <% end %>
+        <details class="zotero-access">
+          <summary><%= t(".zotero_access") %></summary>
+          <ul>
+            <li>
+              <%= t(".step_1",
+                zotero_url: @presenter.reserve_zotero_url,
+                zotero_login: @presenter.reserve_zotero_login,
+                zotero_password: @presenter.reserve_zotero_password
+              ).html_safe %>
+            </li>
+            <li><%= t(".step_5").html_safe %></li>
+          </ul>
+        </details>
+        <%= render "part_5_sign_off", presenter: @presenter, can_sign_off: can_sign_off? %>
+      <% else %>
+        <div class="fiscal-year-select">
+          <%= render partial: 'fiscal_year_select', locals: { presenter: @presenter } %>
+        </div>
+        <div class="direction">
           <p><%= t(".direction_1") %></p>
           <p><%= t(".direction_2") %></p>
           <p><%= t(".direction_3") %></p>
@@ -29,16 +58,18 @@
             <li><%= t(".step_6").html_safe %></li>
           </ol>
         </div>
-        <div id="review">
-          <%= tag.div t(".report_has_been_reviewed") %>
-          <%= tag.div do %>
-            <%= form.label @presenter.annual_report_column do %>
-              <%= form.check_box @presenter.annual_report_column %>
-              <%= t("yes") %>
+        <%= form_with model: @presenter.form, url: manager_reserve_report_path, method: :patch do |form| %>
+          <div id="review">
+            <%= tag.div t(".report_has_been_reviewed") %>
+            <%= tag.div do %>
+              <%= form.label @presenter.annual_report_column do %>
+                <%= form.check_box @presenter.annual_report_column %>
+                <%= t("yes") %>
+              <% end %>
             <% end %>
-          <% end %>
-        </div>
-        <%= form.button t("submit") %>
+          </div>
+          <%= form.button t("submit") %>
+        <% end %>
       <% end %>
     </section>
   </div>

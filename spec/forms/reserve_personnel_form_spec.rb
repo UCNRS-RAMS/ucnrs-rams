@@ -105,4 +105,35 @@ RSpec.describe ReservePersonnelForm, type: :model do
       expect(form.errors).to be_present
     end
   end
+
+  describe "publication lead reviewing" do
+    it "lets a new Administrator review publication leads by default" do
+      form = ReservePersonnelForm.new
+
+      expect(form.role).to eq("Administrator")
+      expect(form.review_publication_leads).to be(true)
+    end
+
+    it "keeps an explicit choice for a new Administrator" do
+      form = ReservePersonnelForm.new(params: { review_publication_leads: "0" })
+
+      expect(form.review_publication_leads).to be(false)
+    end
+
+    it "doesn't default other new roles to reviewing" do
+      reserve_personnel = ReservePersonnel.new(role: "View Only")
+
+      form = ReservePersonnelForm.new(reserve_personnel: reserve_personnel)
+
+      expect(form.review_publication_leads).to be(false)
+    end
+
+    it "leaves existing personnel unchanged, whatever their role" do
+      reserve_personnel = create(:reserve_personnel, role: "Administrator", review_publication_leads: false)
+
+      form = ReservePersonnelForm.new(reserve_personnel: reserve_personnel, params: { email: "new@example.test" })
+
+      expect(form.review_publication_leads).to be(false)
+    end
+  end
 end

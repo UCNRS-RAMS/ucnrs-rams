@@ -1,0 +1,7 @@
+<%= turbo_frame_tag "publication_leads", class: "publication-leads" do %>
+  <div class="publication-leads-unavailable" role="alert">
+    <p><%= t("manager.publication_leads.unavailable") %></p>
+    <%= link_to t("manager.publication_leads.retry"),
+      manager_reserve_publication_leads_path(current_reserve, status: params[:status]) %>
+  </div>
+<% end %>

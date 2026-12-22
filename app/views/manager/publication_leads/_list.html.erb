@@ -1,0 +1,7 @@
+<% if presenter.leads.empty? %>
+  <p class="publication-leads-empty"><%= presenter.empty_message %></p>
+<% else %>
+  <% presenter.leads.each do |lead| %>
+    <%= render "manager/publication_leads/lead_card", lead: lead, tab: presenter.status, can_review: presenter.can_review? %>
+  <% end %>
+<% end %>

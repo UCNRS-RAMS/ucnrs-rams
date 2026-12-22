@@ -9,6 +9,7 @@ class ReservePersonnelForm
 
   def initialize(reserve_personnel: nil, params: {})
     @reserve_personnel = reserve_personnel || ReservePersonnel.new
+    default_new_administrator_to_lead_reviewer
     assign(params)
   end
 
@@ -28,6 +29,17 @@ class ReservePersonnelForm
   end
 
   private
+
+  # The staff form has no Role field, so everyone added through it is an
+  # Administrator (the column default) and starts as a lead reviewer. This
+  # runs before the params so an unticked checkbox still wins. On a reserve
+  # with leads off the checkbox is hidden and the flag is saved as true
+  # without being shown, the same as the migration's backfill.
+  def default_new_administrator_to_lead_reviewer
+    return unless reserve_personnel.new_record? && reserve_personnel.role == "Administrator"
+
+    reserve_personnel.review_publication_leads = true
+  end
 
   def assign(params)
     params.each do |key, value|

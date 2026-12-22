@@ -6,7 +6,7 @@
   %>
   <%= tag.div class: "dropdown-menu", data: { "dropdown-class": "show", "dropdown-target": "dropdown" } do %>
     <% presenter.fiscal_year_ending_options.each do |fiscal, year_ending| %>
-      <%= link_to fiscal, public_send(presenter.fiscal_year_select_path, current_reserve, year_ending), class: "dropdown-item" %>
+      <%= link_to fiscal, public_send(presenter.fiscal_year_select_path, current_reserve, year_ending, anchor: local_assigns[:anchor]), class: "dropdown-item" %>
     <% end %>
   <% end %>
 <% end %>
