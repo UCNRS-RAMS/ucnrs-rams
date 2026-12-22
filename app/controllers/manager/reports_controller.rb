@@ -187,10 +187,12 @@ class Manager::ReportsController < Manager::ApplicationController
 
   private
 
-  # The same people is_administrator! lets save a report. Super admins only
-  # count if they're an Administrator at the reserve.
+  # Signing off saves through update, which is_administrator! guards for
+  # super admins too, so only an Administrator at the reserve gets the button.
+  # Reserve Info -> Publications lets super admins in because its guard skips
+  # them; this one has always applied to everyone.
   def can_sign_off?
-    current_reserve.personnel.role(current_user) == "Administrator"
+    reserve_administrator?
   end
 
   def annual_report
