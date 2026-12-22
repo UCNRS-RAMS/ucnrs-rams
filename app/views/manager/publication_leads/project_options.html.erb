@@ -1,0 +1,12 @@
+<% if @projects.empty? %>
+  <li class="list-group-item" role="option" aria-disabled="true">
+    <%= t("manager.publication_leads.confirmation.no_results") %>
+  </li>
+<% else %>
+  <% @projects.each do |project| %>
+    <%= tag.li "##{project.id} #{project.title}",
+      class: "list-group-item",
+      role: "option",
+      data: { autocomplete_value: project.id, autocomplete_label: project.title } %>
+  <% end %>
+<% end %>

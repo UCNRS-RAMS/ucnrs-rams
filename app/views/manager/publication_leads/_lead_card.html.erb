@@ -71,5 +71,28 @@
         <p class="lead-evidence-found"><%= t("manager.publication_leads.card.first_found", date: lead.first_found_on) %></p>
       <% end %>
     </details>
+
+    <% if can_review %>
+      <div class="lead-card-actions">
+        <% if tab == "pending" %>
+          <%= button_to t("manager.publication_leads.card.dismiss"),
+            manager_reserve_publication_lead_dismissal_path(current_reserve, lead.match_id),
+            params: { tab: tab },
+            class: "lead-action",
+            aria: { label: t("manager.publication_leads.card.dismiss_label", title: lead.title.truncate(80)) } %>
+          <%= link_to t("manager.publication_leads.card.confirm"),
+            new_manager_reserve_publication_lead_confirmation_path(current_reserve, lead.match_id, tab: tab),
+            class: "lead-action lead-action--primary",
+            data: { turbo_frame: "modal-content" },
+            aria: { label: t("manager.publication_leads.card.confirm_label", title: lead.title.truncate(80)) } %>
+        <% elsif tab == "dismissed" %>
+          <%= button_to t("manager.publication_leads.card.restore"),
+            manager_reserve_publication_lead_restoration_path(current_reserve, lead.match_id),
+            params: { tab: tab },
+            class: "lead-action",
+            aria: { label: t("manager.publication_leads.card.restore_label", title: lead.title.truncate(80)) } %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 </article>

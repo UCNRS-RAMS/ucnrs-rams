@@ -1,0 +1,8 @@
+<%# Streams shared by every decision: the flash (cleared if there's nothing new to say, so an old one doesn't linger), fresh tab counts, and the empty state once a tab runs out. %>
+<%= turbo_stream.replace "flash", partial: "shared/flash" %>
+<%= turbo_stream.replace "publication_leads_tabs",
+  partial: "manager/publication_leads/tabs", locals: { presenter: presenter } %>
+<% if update_empty_list && presenter.counts.fetch(presenter.status, 0).zero? %>
+  <%= turbo_stream.update "publication_leads_list",
+    partial: "manager/publication_leads/list", locals: { presenter: presenter } %>
+<% end %>
