@@ -34,8 +34,14 @@ class Manager::ApplicationController < ApplicationController
     end
   end
 
+  # An Administrator in the reserve's personnel. Being a super admin doesn't
+  # count on its own.
+  def reserve_administrator?
+    current_reserve.personnel.role(current_user) == "Administrator"
+  end
+
   def is_administrator!
-    return true if current_reserve.personnel.role(current_user).in? ["Administrator"]
+    return true if reserve_administrator?
 
     respond_to_modal_turbo_frame(flash_msg: I18n.translate("manager.not_reserve_administrator"))
   end
