@@ -62,9 +62,7 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
   def handle_refused_decision(error)
     case error
     when ExternalApis::FairStation::AlreadyDecided
-      name = error.lead.decision&.decided_by&.name || error.lead.deferral&.deferred_by&.name
-      message = I18n.t("manager.publication_leads.flash.already_decided", name: ERB::Util.html_escape(name))
-      render_refreshed_leads(message, status: :conflict)
+      render_refreshed_leads(already_decided_message(error.lead), status: :conflict)
     when ExternalApis::FairStation::NotFound
       render_refreshed_leads(I18n.t("manager.publication_leads.flash.not_found"), status: :not_found)
     when ExternalApis::FairStation::Unavailable
@@ -74,6 +72,13 @@ class Manager::PublicationLeads::BaseController < Manager::ApplicationController
     else
       raise error
     end
+  end
+
+  # The flash is shown with html_safe, so the name is escaped here.
+  def already_decided_message(lead)
+    name = lead.decision&.decided_by&.name || lead.deferral&.deferred_by&.name ||
+      I18n.t("manager.publication_leads.card.someone")
+    I18n.t("manager.publication_leads.flash.already_decided", name: ERB::Util.html_escape(name))
   end
 
   # Tabs and the empty state after a decision. FAIR Station sends fresh counts

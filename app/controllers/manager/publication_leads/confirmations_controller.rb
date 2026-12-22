@@ -43,9 +43,4 @@ class Manager::PublicationLeads::ConfirmationsController < Manager::PublicationL
     flash.now[:alert] = message
     render partial: "modals/flash", status: status
   end
-
-  def already_decided_message(lead)
-    name = lead.decision&.decided_by&.name || lead.deferral&.deferred_by&.name
-    I18n.t("manager.publication_leads.flash.already_decided", name: ERB::Util.html_escape(name))
-  end
 end
