@@ -18,6 +18,11 @@ Rails.application.configure do
     Bullet.raise = false
   end
 
+  # Matomo stays off in tests whatever MATOMO_ENABLED says (.env.docker turns
+  # it on), so local runs match CI and its cookie banner can't cover buttons
+  # in browser specs. Specs for Matomo itself turn it on.
+  config.x.matomo_enabled = false
+
   # While tests run files are not watched, reloading is not necessary.
   config.enable_reloading = false
 
