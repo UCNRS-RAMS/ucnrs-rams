@@ -21,14 +21,23 @@ class VisitProjectMoveForm
     @to_project = project_id.match?(/\A\d+\z/) ? Project.find_by(id: project_id) : nil
   end
 
-  def save
+  def save(user:)
     return false unless valid?
 
-    visit.project = to_project
-    visit.save!(validate: false)
+    Visit.transaction do
+      visit.project = to_project
+      visit.save!(validate: false)
+      create_log(record: from_project, action: "moved to project ##{to_project.id}", user: user)
+      create_log(record: to_project, action: "moved from project ##{from_project.id}", user: user)
+    end
+    true
   end
 
   private
+
+  def create_log(record:, action:, user:)
+    LogForm2.create(params: { action: action, record: record, record_about: visit, user: user })
+  end
 
   def to_project_exists
     return if to_project

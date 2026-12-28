@@ -1614,7 +1614,8 @@ en:
           description: >-
             Enter the ID of the project this visit should move to. It must be
             another %{project_type} project. Visitors, amenities, answers and
-            invoices move with the visit.
+            invoices move with the visit. The current project keeps its
+            history, and both projects get a log entry about the move.
           current_project: Current project
           project_id: Destination project ID
           review_move: Review move
@@ -1628,7 +1629,8 @@ en:
           to_project: To project
           visitors_not_on_team: >-
             These visitors are not active team members of the destination
-            project. They will stay on the visit.
+            project. They will stay on the visit, but won't be able to open,
+            edit or cancel it unless they're added to that project's team.
           confirm: Move visit
         update:
           moved: "Visit #%{visit_id} was moved to %{project_title}."

@@ -26,8 +26,11 @@ class Manager::Visits::ActivityAndNotesIndexPresenter
   end
 
   def logs_scope
-    visit.logs.or(visit.project.logs)
+    visit.logs
+      .or(visit.project.logs)
+      .or(Log.about_visits(visit.id))
       .includes(:user)
+      .order(:id)
       .page(logs_page)
       .per(DEFAULT_PAGE_LIMIT)
   end

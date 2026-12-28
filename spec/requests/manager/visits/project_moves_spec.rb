@@ -30,7 +30,7 @@ RSpec.describe Manager::Visits::ProjectMovesController, type: :request do
       get "/manager/reserves/#{reserve.id}/visits/#{visit.id}/project_move/edit",
         headers: { "Turbo-Frame" => "visit-details" }
 
-      expect(response).to have_http_status(:unprocessable_content)
+      expect(response).to have_http_status(:forbidden)
       expect(Capybara.string(response.body)).to have_no_css("form#visit-project-move")
     end
 
@@ -44,7 +44,7 @@ RSpec.describe Manager::Visits::ProjectMovesController, type: :request do
       get "/manager/reserves/#{reserve.id}/visits/#{visit.id}/project_move/edit",
         headers: { "Turbo-Frame" => "visit-details" }
 
-      expect(response).to have_http_status(:unprocessable_content)
+      expect(response).to have_http_status(:forbidden)
       expect(Capybara.string(response.body)).to have_no_css("form#visit-project-move")
     end
   end
@@ -127,6 +127,7 @@ RSpec.describe Manager::Visits::ProjectMovesController, type: :request do
       expect(response).to redirect_to("/manager/reserves/#{reserve.id}/visits/#{visit.id}?selected_tab=project_move")
       expect(flash[:notice]).to eq("Visit ##{visit.id} was moved to Bat Survey.")
       expect(visit.reload.project).to eq(to_project)
+      expect(to_project.logs.sole.user).to eq(user)
     end
 
     it "keeps the visit on its project when the destination has another type" do

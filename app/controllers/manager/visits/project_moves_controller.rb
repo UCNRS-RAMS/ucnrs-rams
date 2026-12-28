@@ -21,7 +21,7 @@ class Manager::Visits::ProjectMovesController < Manager::ApplicationController
   def update
     form = VisitProjectMoveForm.new(visit: visit, project_id: project_id)
 
-    if form.save
+    if form.save(user: current_user)
       flash[:notice] = I18n.t(
         "manager.visits.project_moves.update.moved",
         visit_id: visit.id,
