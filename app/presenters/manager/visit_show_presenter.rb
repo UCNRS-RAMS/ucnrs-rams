@@ -27,6 +27,8 @@ class Manager::VisitShowPresenter
       manager_reserve_visit_activity_and_notes_path(visit_id: id, reserve_id: reserve_id)
     when "invoices"
       manager_reserve_visit_invoices_path(visit_id: id, reserve_id: reserve_id)
+    when "project_move"
+      edit_manager_reserve_visit_project_move_path(visit_id: id, reserve_id: reserve_id)
     else
       manager_reserve_visit_summary_path(reserve_id: reserve_id, visit_id: id)
     end

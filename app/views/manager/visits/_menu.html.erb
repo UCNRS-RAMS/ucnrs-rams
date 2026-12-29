@@ -64,4 +64,14 @@
       )
     %>
   </li>
+  <li>
+    <%= render partial: "tab",
+      locals: presenter.tab_params(
+        id: "project_move",
+        path: edit_manager_reserve_visit_project_move_path(visit_id: presenter.id, reserve_id: presenter.reserve_id),
+        clickable: presenter.reserve_manager?,
+        classes: presenter.tab_class("project_move")
+      )
+    %>
+  </li>
 </ul>
