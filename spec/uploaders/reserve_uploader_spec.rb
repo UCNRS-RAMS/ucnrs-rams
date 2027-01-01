@@ -40,8 +40,16 @@ RSpec.describe ReserveUploader do
   end
 
   describe "#content_type_allowlist" do
-    it "returns an array of of patterns for allowed content types" do
-      expect(uploader.content_type_allowlist).to eq([/image\//])
+    it "lists the allowed image types" do
+      expect(uploader.content_type_allowlist).to eq(%w[image/jpeg image/gif image/png])
+    end
+
+    it "refuses an SVG file renamed to an allowed extension" do
+      svg_file = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+      renamed_svg_file = CarrierWave::SanitizedFile.new(tempfile: StringIO.new(svg_file), filename: "svg_file_renamed.png")
+      new_uploader = described_class.new(create(:project), :files)
+
+      expect { new_uploader.cache!(renamed_svg_file) }.to raise_error(CarrierWave::IntegrityError, /image\/svg\+xml/)
     end
   end
 end

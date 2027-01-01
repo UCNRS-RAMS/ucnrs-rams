@@ -40,8 +40,8 @@ RSpec.describe AmenityUploader do
   end
 
   describe "#content_type_allowlist" do
-    it "returns an array of of patterns for allowed content types" do
-      expect(uploader.content_type_allowlist).to eq([/image\//])
+    it "lists the allowed image types" do
+      expect(uploader.content_type_allowlist).to eq(%w[image/jpeg image/gif image/png])
     end
   end
 

@@ -16,7 +16,10 @@ module Ops
       end
 
       def record(group, deleted_institution_id, reference_updates)
-        @connection.exec_insert(insert_sql(group, deleted_institution_id, reference_updates))
+        # insert clears the query cache, exec_insert does not. This is a raw connection, so there is no model to validate.
+        # rubocop:disable Rails/SkipsModelValidations
+        @connection.insert(insert_sql(group, deleted_institution_id, reference_updates))
+        # rubocop:enable Rails/SkipsModelValidations
       end
 
       private
