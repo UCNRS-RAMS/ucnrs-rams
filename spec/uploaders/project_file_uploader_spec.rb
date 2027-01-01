@@ -44,4 +44,14 @@ RSpec.describe ProjectFileUploader do
       expect(uploader.name).to match("test-file.pdf")
     end
   end
+
+  describe "#content_type_allowlist" do
+    it "refuses an SVG file renamed to an allowed extension" do
+      svg_file = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+      renamed_svg_file = CarrierWave::SanitizedFile.new(tempfile: StringIO.new(svg_file), filename: "svg_file_renamed.png")
+      new_uploader = described_class.new(create(:project), :files)
+
+      expect { new_uploader.cache!(renamed_svg_file) }.to raise_error(CarrierWave::IntegrityError, /image\/svg\+xml/)
+    end
+  end
 end

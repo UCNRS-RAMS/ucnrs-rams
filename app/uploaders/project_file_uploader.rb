@@ -18,7 +18,9 @@ class ProjectFileUploader < CarrierWave::Uploader::Base
       "application/rtf",
       "application/msword",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      /image\//,
+      "image/jpeg",
+      "image/gif",
+      "image/png",
     ]
   end
 
